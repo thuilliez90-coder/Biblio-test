@@ -1,0 +1,1926 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bibliothèque de Trames — MADIC CRM</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Arial, sans-serif; }
+:root {
+  --blue: #1a4a8a; --blue2: #2a5fa8; --blue3: #12356b;
+  --bg: #f5f5f5; --border: #d0d0d0; --dark: #222; --muted: #666;
+  --row-hover: #f0f4fb; --sel: #dde8f8;
+  --green-bg: #e8f4ec; --green-tx: #1a6e35;
+  --red-bg: #fdecea; --red-tx: #b71c1c;
+  --orange-bg: #fff3e0; --orange-tx: #8a4a00;
+  --gray-bg: #f0f0f0; --gray-tx: #555;
+}
+html,body { height:100%; overflow:hidden; background:#ccc; }
+
+/* ========== VIEWS ========== */
+.view { display:none; width:100%; height:100vh; }
+.view.active { display:flex; }
+
+/* ========== LAYOUT ========== */
+.app { display:flex; height:100vh; width:100%; }
+.sidebar { width:220px; min-width:220px; background:var(--blue); display:flex; flex-direction:column; flex-shrink:0; }
+.main { flex:1; display:flex; flex-direction:column; background:white; overflow:hidden; }
+
+/* ========== SIDEBAR ========== */
+.s-logo { padding:14px 16px; border-bottom:1px solid rgba(255,255,255,.15); display:flex; align-items:center; gap:10px; }
+.s-logo .lb { width:32px; height:32px; background:white; border-radius:4px; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:13px; color:var(--blue); }
+.s-logo span { color:white; font-size:16px; font-weight:600; }
+.s-user { padding:12px 16px; border-bottom:1px solid rgba(255,255,255,.12); text-align:center; }
+.s-avatar { width:42px; height:42px; border-radius:50%; background:#3a6abf; display:flex; align-items:center; justify-content:center; color:white; font-size:13px; font-weight:600; margin:0 auto 6px; }
+.s-label { color:rgba(255,255,255,.4); font-size:10px; text-transform:uppercase; letter-spacing:1.2px; padding:12px 16px 4px; }
+.s-item { display:flex; align-items:center; gap:9px; padding:9px 16px; color:rgba(255,255,255,.72); font-size:13px; cursor:pointer; border-left:3px solid transparent; transition:background .1s; }
+.s-item:hover { background:rgba(255,255,255,.1); color:white; }
+.s-item.active { background:rgba(255,255,255,.15); border-left-color:white; color:white; font-weight:600; }
+.s-bottom { flex:1; }
+
+/* ========== TOPBAR ========== */
+.topbar { background:var(--bg); border-bottom:1px solid var(--border); padding:0 20px; height:46px; display:flex; align-items:center; justify-content:space-between; flex-shrink:0; }
+.tb-title { font-size:15px; font-weight:600; color:var(--dark); display:flex; align-items:center; gap:8px; }
+.tb-sub { font-size:12px; color:#aaa; font-weight:400; }
+.tb-right { display:flex; align-items:center; gap:10px; }
+.badge-role { background:var(--blue); color:white; border-radius:3px; font-size:11px; padding:3px 9px; }
+
+/* ========== TOOLBAR ========== */
+.toolbar { background:#fafafa; border-bottom:1px solid var(--border); padding:7px 14px; display:flex; align-items:center; gap:6px; flex-shrink:0; flex-wrap:wrap; }
+.btn { display:inline-flex; align-items:center; gap:5px; padding:5px 12px; border-radius:3px; font-size:12px; cursor:pointer; border:1px solid var(--border); background:white; color:var(--dark); transition:background .1s; white-space:nowrap; user-select:none; }
+.btn:hover:not(:disabled) { background:var(--row-hover); border-color:var(--blue2); color:var(--blue2); }
+.btn.primary { background:var(--blue2); color:white; border-color:var(--blue2); }
+.btn.primary:hover:not(:disabled) { background:var(--blue3); }
+.btn.danger { border-color:#e57373; color:#c62828; }
+.btn.danger:hover { background:#fdecea; }
+.btn:disabled { opacity:.42; cursor:not-allowed; }
+.sep { width:1px; height:20px; background:var(--border); margin:0 2px; }
+.search-box { display:flex; align-items:center; border:1px solid var(--border); border-radius:3px; padding:4px 9px; background:white; gap:6px; min-width:190px; }
+.search-box input { border:none; outline:none; font-size:12px; width:100%; background:transparent; }
+select.fsel { border:1px solid var(--border); border-radius:3px; padding:5px 8px; font-size:12px; background:white; cursor:pointer; }
+
+/* ========== CONTENT SPLIT ========== */
+.content { flex:1; display:flex; overflow:hidden; }
+
+/* ========== TREE PANEL ========== */
+.tree-panel { width:230px; min-width:230px; border-right:1px solid var(--border); overflow-y:auto; background:#fafafa; display:flex; flex-direction:column; }
+.tree-hdr { padding:10px 12px 5px; font-size:10px; text-transform:uppercase; color:var(--muted); letter-spacing:1px; font-weight:600; display:flex; justify-content:space-between; align-items:center; }
+.tree-hdr-btn { font-size:10px; color:var(--blue2); cursor:pointer; padding:1px 5px; border:1px solid var(--blue2); border-radius:2px; background:white; }
+.tree-hdr-btn:hover { background:var(--row-hover); }
+.t-item { display:flex; align-items:center; padding:5px 10px; font-size:12px; cursor:pointer; color:var(--dark); border-left:2px solid transparent; transition:background .1s; gap:3px; user-select:none; }
+.t-item:hover { background:#eef3fb; }
+.t-item.active { background:#e3eaf8; border-left-color:var(--blue); color:var(--blue); font-weight:600; }
+.t-item .arrow { width:16px; text-align:center; font-size:9px; color:#aaa; transition:transform .15s; flex-shrink:0; }
+.t-item .arrow.open { transform:rotate(90deg); }
+.t-item .ico { font-size:13px; margin-right:3px; flex-shrink:0; }
+.t-item .lbl { flex:1; }
+.t-item .cnt { font-size:10px; color:#aaa; background:#e8e8e8; border-radius:8px; padding:0 5px; flex-shrink:0; }
+.t-item .t-act { opacity:0; font-size:10px; display:flex; gap:2px; }
+.t-item:hover .t-act { opacity:1; }
+.t-act-btn { padding:1px 4px; border:1px solid #ddd; border-radius:2px; background:white; cursor:pointer; color:#666; }
+.t-act-btn:hover { background:var(--row-hover); color:var(--blue2); }
+.t-children { overflow:hidden; transition:max-height .2s ease; }
+
+/* ========== TABLE ========== */
+.list-panel { flex:1; display:flex; flex-direction:column; overflow:hidden; }
+.table-wrap { flex:1; overflow-y:auto; }
+table { width:100%; border-collapse:collapse; font-size:12px; }
+thead th { background:var(--bg); border-bottom:2px solid var(--border); padding:7px 10px; text-align:left; font-size:11px; text-transform:uppercase; letter-spacing:.5px; color:var(--muted); font-weight:600; white-space:nowrap; position:sticky; top:0; z-index:2; }
+tbody tr { border-bottom:1px solid #f0f0f0; cursor:pointer; }
+tbody tr:hover { background:var(--row-hover); }
+tbody tr.sel { background:var(--sel) !important; }
+td { padding:7px 10px; color:var(--dark); vertical-align:middle; }
+.nc { display:flex; align-items:center; gap:7px; }
+.badge { display:inline-block; border-radius:3px; padding:2px 7px; font-size:11px; font-weight:600; }
+.b-dir { background:#e3eaf8; color:var(--blue); }
+.b-ag { background:var(--green-bg); color:var(--green-tx); }
+.b-perso { background:var(--orange-bg); color:var(--orange-tx); }
+.b-lock { background:var(--red-bg); color:var(--red-tx); }
+.b-draft { background:var(--gray-bg); color:var(--gray-tx); border:1px solid #ddd; }
+.b-active { background:var(--green-bg); color:var(--green-tx); }
+.row-acts { display:flex; gap:4px; opacity:0; transition:opacity .1s; }
+tr:hover .row-acts, tr.sel .row-acts { opacity:1; }
+.ra { padding:2px 7px; border:1px solid var(--border); border-radius:3px; background:white; font-size:11px; cursor:pointer; }
+.ra:hover { background:var(--blue2); color:white; border-color:var(--blue2); }
+.ra.red:hover { background:#d32f2f; color:white; border-color:#d32f2f; }
+.cm { color:var(--muted); font-size:11px; }
+.statusbar { background:#f0f0f0; border-top:1px solid var(--border); padding:4px 14px; font-size:11px; color:#888; display:flex; justify-content:space-between; flex-shrink:0; }
+
+/* ========== DETAIL PANEL ========== */
+.detail-panel { width:270px; min-width:270px; border-left:1px solid var(--border); background:#fafafa; overflow-y:auto; flex-shrink:0; }
+.dp-hdr { padding:11px 14px; background:var(--bg); border-bottom:1px solid var(--border); font-size:12px; font-weight:600; }
+.dp-sec { padding:11px 14px; border-bottom:1px solid #eee; }
+.dp-lbl { font-size:10px; text-transform:uppercase; color:var(--muted); letter-spacing:.7px; margin-bottom:4px; }
+.dp-val { font-size:12px; color:var(--dark); }
+.dp-line { display:flex; align-items:center; justify-content:space-between; font-size:11px; padding:3px 0; border-bottom:1px solid #f0f0f0; gap:5px; }
+.dp-line .dcode { color:var(--blue2); font-size:10px; min-width:60px; }
+.dp-acts { padding:11px 14px; display:flex; flex-direction:column; gap:6px; }
+.btn-full { width:100%; justify-content:center; }
+.dp-empty { padding:30px 14px; color:#bbb; font-size:12px; text-align:center; }
+
+/* ========== EDITOR VIEW ========== */
+.editor-wrap { flex:1; display:flex; flex-direction:column; overflow:hidden; }
+.editor-body { flex:1; overflow-y:auto; padding:20px; background:#f8f8f8; }
+.editor-section { background:white; border:1px solid var(--border); border-radius:4px; margin-bottom:16px; }
+.editor-sec-hdr { background:var(--bg); border-bottom:1px solid var(--border); padding:10px 14px; font-size:12px; font-weight:600; color:var(--dark); display:flex; justify-content:space-between; align-items:center; }
+.editor-sec-body { padding:14px; }
+.form-row { display:grid; gap:12px; margin-bottom:12px; }
+.form-row.col2 { grid-template-columns:1fr 1fr; }
+.form-row.col3 { grid-template-columns:1fr 1fr 1fr; }
+.form-field label { display:block; font-size:11px; text-transform:uppercase; color:var(--muted); letter-spacing:.5px; margin-bottom:4px; }
+.form-field input, .form-field select, .form-field textarea { width:100%; padding:6px 9px; border:1px solid var(--border); border-radius:3px; font-size:12px; font-family:inherit; }
+.form-field input:focus, .form-field select:focus, .form-field textarea:focus { outline:none; border-color:var(--blue2); }
+.form-field textarea { height:60px; resize:vertical; }
+
+/* Articles toolbar */
+.art-toolbar { display:flex; align-items:center; gap:6px; padding:8px 0 10px; flex-wrap:wrap; }
+.art-toolbar .search-box { min-width:160px; }
+.art-view-btn { padding:4px 10px; border:1px solid var(--border); border-radius:3px; font-size:11px; cursor:pointer; background:white; }
+.art-view-btn.active { background:var(--blue2); color:white; border-color:var(--blue2); }
+
+/* Family group header */
+.fam-group { margin-bottom:4px; border:1px solid var(--border); border-radius:4px; overflow:hidden; }
+.fam-hdr { display:flex; align-items:center; gap:8px; padding:7px 10px; background:linear-gradient(to right, #e8eef8, #f0f4fb); border-bottom:1px solid var(--border); cursor:pointer; user-select:none; }
+.fam-hdr:hover { background:linear-gradient(to right, #dde6f5, #e8eef8); }
+.fam-arrow { font-size:10px; color:var(--blue); transition:transform .15s; width:12px; }
+.fam-arrow.open { transform:rotate(90deg); }
+.fam-name { font-size:12px; font-weight:600; color:var(--blue); flex:1; }
+.fam-count { font-size:11px; color:var(--muted); }
+.fam-total { font-size:12px; font-weight:600; color:var(--blue2); min-width:90px; text-align:right; }
+.fam-add-btn { padding:2px 8px; border:1px solid var(--blue2); border-radius:3px; font-size:10px; color:var(--blue2); background:white; cursor:pointer; }
+.fam-add-btn:hover { background:var(--blue2); color:white; }
+.fam-body { display:block; }
+.fam-body.collapsed { display:none; }
+
+/* Articles table */
+.articles-table { width:100%; border-collapse:collapse; font-size:12px; }
+.articles-table th { background:#f8f8f8; border-bottom:1px solid var(--border); padding:5px 8px; text-align:left; font-size:10px; color:var(--muted); font-weight:600; text-transform:uppercase; letter-spacing:.4px; }
+.articles-table td { border-bottom:1px solid #f4f4f4; padding:4px 6px; vertical-align:middle; }
+.articles-table tr:hover td { background:#fafcff; }
+.articles-table td input, .articles-table td select { border:1px solid transparent; outline:none; width:100%; background:transparent; font-size:12px; font-family:inherit; padding:2px 4px; border-radius:2px; }
+.articles-table td input:focus, .articles-table td select:focus { background:white; border-color:var(--blue2); }
+.articles-table td select { cursor:pointer; }
+.del-line { background:none; border:none; color:#ddd; cursor:pointer; font-size:14px; padding:0 3px; line-height:1; }
+.del-line:hover { color:#d32f2f; }
+.move-line { background:none; border:none; color:#ddd; cursor:grab; font-size:12px; padding:0 3px; }
+.move-line:hover { color:#999; }
+.fam-subtotal { background:#f5f8ff; }
+.fam-subtotal td { font-size:11px; color:var(--muted); padding:4px 8px; border-top:1px solid #e0e8f5; }
+.grand-total-row td { background:#e8eef8; font-size:13px; font-weight:700; color:var(--blue); padding:8px 10px; border-top:2px solid var(--blue2); }
+
+/* Flat view */
+.articles-table-flat { width:100%; border-collapse:collapse; font-size:12px; }
+.articles-table-flat th { background:var(--bg); border-bottom:2px solid var(--border); padding:6px 8px; text-align:left; font-size:10px; color:var(--muted); font-weight:600; text-transform:uppercase; position:sticky; top:0; z-index:1; }
+.articles-table-flat td { border-bottom:1px solid #f0f0f0; padding:5px 7px; vertical-align:middle; }
+.articles-table-flat tr:hover td { background:var(--row-hover); }
+.articles-table-flat td input, .articles-table-flat td select { border:1px solid transparent; outline:none; width:100%; background:transparent; font-size:12px; font-family:inherit; padding:2px 4px; border-radius:2px; }
+.articles-table-flat td input:focus, .articles-table-flat td select:focus { background:white; border-color:var(--blue2); }
+.fam-badge { display:inline-block; font-size:10px; padding:1px 6px; border-radius:2px; font-weight:600; white-space:nowrap; max-width:140px; overflow:hidden; text-overflow:ellipsis; }
+
+.add-line-btn { margin-top:8px; }
+.grand-total-bar { background:#e8eef8; border:1px solid #b0c4e8; border-radius:4px; padding:10px 16px; margin-top:8px; display:flex; justify-content:flex-end; align-items:center; gap:20px; font-size:12px; }
+.grand-total-bar .gtlbl { color:var(--muted); }
+.grand-total-bar .gtval { font-size:15px; font-weight:700; color:var(--blue); }
+
+/* ========== DEVIS VIEW ========== */
+.devis-wrap { flex:1; display:flex; flex-direction:column; overflow:hidden; }
+.devis-header { background:var(--bg); border-bottom:1px solid var(--border); padding:8px 20px; display:flex; align-items:center; gap:12px; flex-shrink:0; flex-wrap:wrap; }
+.devis-info-row { background:#fafafa; border-bottom:1px solid var(--border); padding:7px 20px; display:flex; align-items:center; gap:16px; flex-shrink:0; flex-wrap:wrap; }
+.devis-field { display:flex; align-items:center; gap:7px; font-size:12px; }
+.devis-field label { color:var(--muted); font-size:11px; }
+.devis-field select, .devis-field input { border:1px solid var(--border); border-radius:3px; padding:4px 8px; font-size:12px; background:white; }
+.devis-totals { display:flex; gap:20px; margin-left:auto; }
+.devis-tot { text-align:right; }
+.devis-tot .tot-lbl { font-size:10px; color:var(--muted); text-transform:uppercase; }
+.devis-tot .tot-val { font-size:13px; font-weight:600; color:var(--dark); }
+.devis-body { flex:1; overflow-y:auto; padding:12px 20px; }
+.devis-lines-table { width:100%; border-collapse:collapse; font-size:12px; }
+.devis-lines-table th { background:var(--bg); border-bottom:2px solid var(--border); padding:7px 8px; text-align:left; font-size:11px; color:var(--muted); font-weight:600; text-transform:uppercase; letter-spacing:.4px; white-space:nowrap; }
+.devis-lines-table td { padding:6px 8px; border-bottom:1px solid #f0f0f0; vertical-align:middle; }
+.devis-lines-table tr:hover td { background:var(--row-hover); }
+.devis-lines-table td input, .devis-lines-table td select { border:1px solid transparent; border-radius:3px; padding:3px 6px; font-size:12px; font-family:inherit; background:transparent; width:100%; }
+.devis-lines-table td input:focus, .devis-lines-table td select:focus { background:white; border-color:var(--blue2); outline:none; }
+.devis-lines-table td.tval { text-align:right; font-weight:500; }
+.devis-footer { background:#fafafa; border-top:1px solid var(--border); padding:12px 20px; display:flex; justify-content:flex-end; flex-shrink:0; }
+.totaux-block { font-size:12px; }
+.totaux-block table { border-collapse:collapse; }
+.totaux-block td { padding:3px 10px; }
+.totaux-block td:first-child { color:var(--muted); }
+.totaux-block td:last-child { font-weight:600; text-align:right; min-width:90px; }
+.devis-import-banner { background:#e3eaf8; border:1px solid #b0c4e8; border-radius:4px; padding:10px 14px; margin-bottom:12px; font-size:12px; color:var(--blue); display:none; align-items:center; gap:8px; }
+.devis-import-banner.show { display:flex; }
+.lib-btn { background:var(--blue); color:white; border:none; border-radius:3px; padding:5px 14px; font-size:12px; cursor:pointer; }
+.lib-btn:hover { background:var(--blue3); }
+
+/* ========== MODALS ========== */
+.overlay { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,.45); z-index:200; align-items:center; justify-content:center; }
+.overlay.show { display:flex; }
+.modal { background:white; border-radius:5px; width:460px; max-width:95vw; max-height:90vh; overflow-y:auto; box-shadow:0 8px 32px rgba(0,0,0,.18); }
+.modal.wide { width:640px; }
+.modal-hdr { padding:13px 18px; background:var(--bg); border-bottom:1px solid var(--border); font-size:13px; font-weight:600; display:flex; justify-content:space-between; align-items:center; border-radius:5px 5px 0 0; position:sticky; top:0; z-index:1; }
+.modal-body { padding:16px 18px; }
+.modal-foot { padding:11px 18px; background:#fafafa; border-top:1px solid var(--border); display:flex; justify-content:flex-end; gap:8px; border-radius:0 0 5px 5px; }
+.mf { margin-bottom:12px; }
+.mf label { display:block; font-size:11px; text-transform:uppercase; color:var(--muted); margin-bottom:4px; letter-spacing:.5px; }
+.mf input, .mf select, .mf textarea { width:100%; padding:7px 9px; border:1px solid var(--border); border-radius:3px; font-size:12px; font-family:inherit; }
+.mf textarea { height:65px; resize:vertical; }
+.x-btn { background:none; border:none; font-size:18px; cursor:pointer; color:#999; }
+.x-btn:hover { color:#333; }
+.g2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.g3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; }
+
+/* Arbo manager */
+.arbo-list { border:1px solid var(--border); border-radius:3px; overflow:hidden; }
+.arbo-row { display:flex; align-items:center; padding:8px 12px; border-bottom:1px solid #f0f0f0; font-size:12px; gap:8px; }
+.arbo-row:last-child { border-bottom:none; }
+.arbo-row:hover { background:var(--row-hover); }
+.arbo-row .indent { color:#ccc; }
+.arbo-row .name { flex:1; }
+.arbo-row .acts { display:flex; gap:4px; opacity:0; }
+.arbo-row:hover .acts { opacity:1; }
+.arbo-btn { padding:2px 7px; border:1px solid var(--border); border-radius:3px; background:white; font-size:10px; cursor:pointer; }
+.arbo-btn:hover { background:var(--blue2); color:white; border-color:var(--blue2); }
+.arbo-btn.red:hover { background:#d32f2f; color:white; border-color:#d32f2f; }
+
+/* TOAST */
+.toast { position:fixed; bottom:24px; right:24px; background:#1a1a1a; color:white; padding:10px 18px; border-radius:4px; font-size:12px; z-index:999; opacity:0; transform:translateY(8px); transition:opacity .2s,transform .2s; pointer-events:none; max-width:340px; }
+.toast.show { opacity:1; transform:translateY(0); }
+
+/* TRAME SELECT MODAL */
+.trame-sel-item { display:flex; align-items:center; padding:9px 12px; border-bottom:1px solid #f0f0f0; cursor:pointer; gap:10px; font-size:12px; }
+.trame-sel-item:hover { background:var(--row-hover); }
+.trame-sel-item .ts-name { flex:1; font-weight:500; }
+.trame-sel-item .ts-info { font-size:11px; color:var(--muted); }
+</style>
+</head>
+<body>
+
+<!-- ==================== VIEW: BIBLIOTHEQUE ==================== -->
+<div class="view active" id="view-biblio">
+<div class="app">
+  <div class="sidebar">
+    <div class="s-logo"><div class="lb">M</div><span>MADIC</span></div>
+    <div class="s-user">
+      <div class="s-avatar">MT</div>
+      <div style="color:white;font-size:12px;font-weight:600">Meryl Thuilliez</div>
+      <div style="color:rgba(255,255,255,.45);font-size:10px">Direction Commerciale</div>
+    </div>
+    <div class="s-label">CRM</div>
+    <div class="s-item" onclick="goView('devis-new')">📋 Nouveau devis</div>
+    <div class="s-item">🎯 Opportunités</div>
+    <div class="s-item">📄 Liste des devis</div>
+    <div class="s-item active">📚 Bibliothèque trames</div>
+    <div class="s-label">Config</div>
+    <div class="s-item">⚙️ Paramètres</div>
+    <div class="s-item">👥 Utilisateurs</div>
+    <div class="s-bottom"></div>
+    <div style="padding:10px;border-top:1px solid rgba(255,255,255,.1);text-align:center;color:rgba(255,255,255,.35);font-size:10px">MADIC CRM v4.2</div>
+  </div>
+  <div class="main">
+    <div class="topbar">
+      <div class="tb-title">📚 Bibliothèque de trames <span class="tb-sub" id="tb-sub">/ Toutes les trames</span></div>
+      <div class="tb-right"><span class="badge-role">Direction Commerciale</span></div>
+    </div>
+    <div class="toolbar">
+      <button class="btn primary" onclick="showOverlay('ov-new-trame')">➕ Nouvelle trame</button>
+      <button class="btn" onclick="showOverlay('ov-new-folder')">📁 Nouveau dossier</button>
+      <div class="sep"></div>
+      <button class="btn" id="btn-dup" disabled onclick="doDuplicate()">⧉ Dupliquer</button>
+      <button class="btn" id="btn-edit" disabled onclick="doEdit()">✏ Modifier</button>
+      <button class="btn" id="btn-use" disabled onclick="doUse()">↗ Utiliser dans devis</button>
+      <button class="btn danger" id="btn-lock" disabled onclick="doToggleLock()">🔒 Verrouiller</button>
+      <div class="sep"></div>
+      <div class="search-box">🔍 <input type="text" placeholder="Rechercher..." oninput="filterTxt(this.value)"></div>
+      <select class="fsel" onchange="filterTyp(this.value)">
+        <option value="">Tous types</option>
+        <option>Direction</option><option>Agence</option><option>Personnelle</option>
+      </select>
+      <select class="fsel" onchange="filterStat(this.value)">
+        <option value="">Tous statuts</option>
+        <option>Active</option><option>Brouillon</option><option>Verrouillée</option>
+      </select>
+    </div>
+    <div class="content">
+      <!-- TREE -->
+      <div class="tree-panel">
+        <div class="tree-hdr">
+          Arborescence
+          <button class="tree-hdr-btn" onclick="showOverlay('ov-arbo')">⚙ Gérer</button>
+        </div>
+        <div id="tree-root"></div>
+        <div style="border-top:1px solid #e5e5e5;margin-top:8px;padding:8px 10px">
+          <div class="t-item" style="padding:5px 4px;color:#666;font-size:11px" onclick="showOverlay('ov-new-folder')">➕ Créer un dossier</div>
+        </div>
+      </div>
+      <!-- LIST -->
+      <div class="list-panel">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:30px"><input type="checkbox" id="chk-all" onchange="selAll(this)"></th>
+                <th>Nom de la trame</th><th>Type</th><th>Statut</th><th>Version</th>
+                <th>Lignes</th><th>Modifié le</th><th>Par</th><th style="width:150px">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="trame-body"></tbody>
+          </table>
+        </div>
+        <div class="statusbar"><span id="st-label">8 trames</span><span>MADIC CRM — Bibliothèque</span></div>
+      </div>
+      <!-- DETAIL -->
+      <div class="detail-panel">
+        <div class="dp-hdr">Détail</div>
+        <div id="dp-content"><div class="dp-empty"><div style="font-size:28px;margin-bottom:8px">📋</div>Sélectionnez une trame</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ==================== VIEW: EDITEUR ==================== -->
+<div class="view" id="view-editor">
+<div class="app">
+  <div class="sidebar">
+    <div class="s-logo"><div class="lb">M</div><span>MADIC</span></div>
+    <div class="s-user">
+      <div class="s-avatar">MT</div>
+      <div style="color:white;font-size:12px;font-weight:600">Meryl Thuilliez</div>
+      <div style="color:rgba(255,255,255,.45);font-size:10px">Direction Commerciale</div>
+    </div>
+    <div class="s-label">CRM</div>
+    <div class="s-item" onclick="goView('devis-new')">📋 Nouveau devis</div>
+    <div class="s-item active">📚 Bibliothèque trames</div>
+    <div class="s-bottom"></div>
+  </div>
+  <div class="main">
+    <div class="topbar">
+      <div class="tb-title">✏ Éditeur de trame <span class="tb-sub" id="ed-breadcrumb">/ —</span></div>
+      <div class="tb-right"><span class="badge-role">Direction Commerciale</span></div>
+    </div>
+    <div class="toolbar">
+      <button class="btn" onclick="goView('biblio')">← Retour bibliothèque</button>
+      <div class="sep"></div>
+      <button class="btn primary" onclick="saveEditor()">💾 Enregistrer</button>
+      <button class="btn" onclick="saveEditorDraft()">✏ Enregistrer brouillon</button>
+      <div class="sep"></div>
+      <button class="btn" onclick="addArticleLine()">➕ Ajouter une ligne</button>
+      <button class="btn" onclick="doUseFromEditor()">↗ Utiliser dans devis</button>
+    </div>
+    <div class="editor-wrap">
+      <div class="editor-body">
+        <!-- Infos générales -->
+        <div class="editor-section">
+          <div class="editor-sec-hdr">Informations générales</div>
+          <div class="editor-sec-body">
+            <div class="form-row col2">
+              <div class="form-field"><label>Nom de la trame *</label><input type="text" id="ed-nom"></div>
+              <div class="form-field"><label>Version</label><input type="text" id="ed-version"></div>
+            </div>
+            <div class="form-row col3">
+              <div class="form-field"><label>Type</label>
+                <select id="ed-type">
+                  <option>Direction</option><option>Agence</option><option>Personnelle</option>
+                </select>
+              </div>
+              <div class="form-field"><label>Statut</label>
+                <select id="ed-statut">
+                  <option>Brouillon</option><option>Active</option><option>Verrouillée</option>
+                </select>
+              </div>
+              <div class="form-field"><label>Dossier</label>
+                <select id="ed-folder">
+                  <option value="commerce">Direction / Commerce</option>
+                  <option value="travaux">Direction / Travaux</option>
+                  <option value="agence">Agence</option>
+                  <option value="perso">Mes trames</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-field"><label>Description / Notes internes</label><textarea id="ed-desc"></textarea></div>
+            </div>
+          </div>
+        </div>
+        <!-- Articles -->
+        <div class="editor-section">
+          <div class="editor-sec-hdr">
+            <span>Lignes articles <span id="ed-nb-lines" style="font-size:11px;color:var(--muted);font-weight:400;margin-left:8px">0 ligne(s)</span></span>
+            <div style="display:flex;gap:6px;align-items:center">
+              <span style="font-size:11px;color:var(--muted)">Vue :</span>
+              <button class="art-view-btn active" id="vbtn-famille" onclick="setView('famille')">Par famille</button>
+              <button class="art-view-btn" id="vbtn-flat" onclick="setView('flat')">Liste complète</button>
+            </div>
+          </div>
+          <div class="editor-sec-body">
+            <!-- Toolbar articles -->
+            <div class="art-toolbar">
+              <div class="search-box">🔍 <input type="text" placeholder="Rechercher article..." oninput="filterArticles(this.value)" id="art-search"></div>
+              <select class="fsel" onchange="filterNature(this.value)">
+                <option value="">🛢⚡ Toutes natures</option>
+                <option value="petrole">🛢 PÉTROLE</option>
+                <option value="irve">⚡ IRVE</option>
+              </select>
+              <select class="fsel" id="fam-filter" onchange="filterArticlesByFam(this.value)">
+                <option value="">Toutes les familles</option>
+              </select>
+              <button class="btn" onclick="expandAllFams()">⊞ Tout déplier</button>
+              <button class="btn" onclick="collapseAllFams()">⊟ Tout replier</button>
+              <button class="btn" id="btn-restore-ed" onclick="showRestoreFams('editor')" style="display:none;border-color:#d32f2f;color:#d32f2f">♻ Familles masquées</button>
+              <div class="sep"></div>
+              <button class="btn primary" onclick="addArticleLineInFam()">➕ Ajouter une ligne</button>
+            </div>
+            <!-- Articles container -->
+            <div id="articles-container"></div>
+            <!-- Grand total bar -->
+            <div class="grand-total-bar">
+              <span class="gtlbl">Lignes : <strong id="gt-lines">0</strong></span>
+              <span class="gtlbl">Familles : <strong id="gt-fams">0</strong></span>
+              <span class="gtlbl" style="margin-left:12px">Total HT :</span>
+              <span class="gtval" id="ed-total">0,00 €</span>
+            </div>
+          </div>
+        </div>
+        <!-- Droits -->
+        <div class="editor-section">
+          <div class="editor-sec-hdr">Visibilité & droits par profil</div>
+          <div class="editor-sec-body" id="ed-droits-body"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ==================== VIEW: DEVIS ==================== -->
+<div class="view" id="view-devis">
+<div class="app">
+  <div class="sidebar">
+    <div class="s-logo"><div class="lb">M</div><span>MADIC</span></div>
+    <div class="s-user">
+      <div class="s-avatar">SS</div>
+      <div style="color:white;font-size:12px;font-weight:600">Sébastien Simon</div>
+      <div style="color:rgba(255,255,255,.45);font-size:10px">Chargé d'affaires</div>
+    </div>
+    <div class="s-label">CRM</div>
+    <div class="s-item" onclick="goView('devis-new')" id="s-newdevis">📋 Nouveau devis</div>
+    <div class="s-item">🎯 Opportunités</div>
+    <div class="s-item active">📄 Liste des devis</div>
+    <div class="s-item" onclick="goView('biblio')">📚 Bibliothèque trames</div>
+    <div class="s-bottom"></div>
+  </div>
+  <div class="main">
+    <!-- Topbar devis style -->
+    <div style="background:var(--bg);border-bottom:1px solid var(--border);padding:0 20px;height:46px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0">
+      <div style="display:flex;align-items:center;gap:10px">
+        <span style="font-size:18px;color:var(--muted)">☰</span>
+        <span style="font-size:14px;font-weight:600" id="devis-title-top">Nouveau devis</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:16px;font-size:13px">
+        <span style="color:var(--muted)">Totaux HT</span>
+        <div style="text-align:right"><div style="font-size:10px;color:var(--muted)">Avant remise</div><div style="font-weight:600" id="d-av">0,00</div></div>
+        <div style="text-align:right"><div style="font-size:10px;color:var(--muted)">Après remise</div><div style="font-weight:600" id="d-ap">0,00</div></div>
+        <div style="text-align:right"><div style="font-size:10px;color:var(--muted)">Marge</div><div style="font-weight:600" id="d-marge">0,00</div></div>
+        <div style="text-align:right"><div style="font-size:10px;color:var(--muted)">% marge</div><div style="font-weight:600" id="d-pmarge">0,00 %</div></div>
+      </div>
+    </div>
+    <!-- Infos devis -->
+    <div class="devis-info-row">
+      <div class="devis-field"><span>🕐</span> <input type="date" id="d-date" style="border:1px solid var(--border);border-radius:3px;padding:4px 8px;font-size:12px"></div>
+      <div class="devis-field"><input type="text" placeholder="Référence" style="border:1px solid var(--border);border-radius:3px;padding:4px 8px;font-size:12px;width:120px"></div>
+      <div class="devis-field"><label>Devis en</label>
+        <select style="border:1px solid var(--border);border-radius:3px;padding:4px 8px;font-size:12px"><option>EUR</option><option>USD</option></select>
+      </div>
+      <div class="devis-field" style="margin-left:20px">
+        <span style="color:var(--muted);font-size:12px">👤</span>
+        <select style="border:1px solid var(--border);border-radius:3px;padding:4px 8px;font-size:12px;min-width:160px">
+          <option>Sébastien Simon</option><option>Meryl Thuilliez</option>
+        </select>
+      </div>
+      <div class="devis-field">
+        <span style="color:var(--muted);font-size:12px">🏢</span>
+        <select style="border:1px solid var(--border);border-radius:3px;padding:4px 8px;font-size:12px;min-width:220px" id="d-client">
+          <option>RESTAURATION RAPIDE FORGES — 77130 FORGES</option>
+          <option>AUCHAN RETAIL — 59000 LILLE</option>
+          <option>E.LECLERC — 33000 BORDEAUX</option>
+          <option>TOTAL ENERGIES — 75000 PARIS</option>
+        </select>
+      </div>
+      <div style="margin-left:auto">
+        <textarea placeholder="Commentaire..." style="border:1px solid var(--border);border-radius:3px;padding:4px 8px;font-size:12px;width:180px;height:38px;resize:none"></textarea>
+      </div>
+    </div>
+    <!-- Toolbar devis -->
+    <div class="toolbar">
+      <button class="btn" onclick="goView('biblio')">← Bibliothèque</button>
+      <div class="sep"></div>
+      <button class="btn primary" onclick="showOverlay('ov-trame-sel')">📚 Insérer depuis trame</button>
+      <button class="btn" onclick="addDevisLine()">➕ Ligne</button>
+      <div class="sep"></div>
+      <select class="fsel" id="dv-nature-filter" onchange="filterDevisNature(this.value)">
+        <option value="">🛢⚡ Toutes natures</option>
+        <option value="petrole">🛢 PÉTROLE</option>
+        <option value="irve">⚡ IRVE</option>
+      </select>
+      <select class="fsel" id="dv-fam-filter" onchange="filterDevisFam(this.value)">
+        <option value="">Toutes familles</option>
+      </select>
+      <div class="search-box" style="min-width:160px">🔍<input type="text" placeholder="Rechercher..." oninput="filterDevisSearch(this.value)"></div>
+      <span style="font-size:11px;color:var(--muted)">Vue :</span>
+      <button class="art-view-btn active" id="dvbtn-fam" onclick="setDevisView('famille')">Par famille</button>
+      <button class="art-view-btn" id="dvbtn-flat" onclick="setDevisView('flat')">Liste</button>
+      <button class="btn" id="btn-restore-dv" onclick="showRestoreFams('devis')" style="display:none;border-color:#d32f2f;color:#d32f2f">♻ <span id="restore-dv-count"></span> masquée(s)</button>
+      <div class="sep"></div>
+      <button class="btn">💾 Enregistrer devis</button>
+      <button class="btn">📤 Exporter PDF</button>
+      <button class="btn" onclick="goView('biblio')" style="margin-left:auto">Fermer</button>
+    </div>
+    <div class="devis-wrap">
+      <div class="devis-body">
+        <div class="devis-import-banner" id="import-banner">
+          ✅ <strong id="banner-txt"></strong>
+        </div>
+        <div id="devis-body"></div>
+      </div>
+      <!-- Footer totaux -->
+      <div class="devis-footer">
+        <div>
+          <div style="text-align:right;margin-bottom:8px;font-size:12px;color:var(--muted)">
+            Remise globale en montant : <input type="text" value="0,00" style="width:80px;border:1px solid var(--border);border-radius:3px;padding:3px 7px;font-size:12px;text-align:right">
+          </div>
+          <table class="totaux-block">
+            <tr><td>Totaux HT</td><td>EUR</td><td id="d-tot-ht">0,00</td></tr>
+            <tr><td>Totaux TVA</td><td>EUR</td><td id="d-tot-tva">0,00</td></tr>
+            <tr><td style="font-weight:600">Totaux TTC</td><td>EUR</td><td style="font-weight:700;font-size:14px;color:var(--blue)" id="d-tot-ttc">0,00</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ==================== OVERLAYS ==================== -->
+
+<!-- Nouvelle trame -->
+<div class="overlay" id="ov-new-trame">
+  <div class="modal">
+    <div class="modal-hdr">➕ Nouvelle trame<button class="x-btn" onclick="hideOverlay('ov-new-trame')">✕</button></div>
+    <div class="modal-body">
+      <div class="mf"><label>Nom *</label><input type="text" id="nt-nom" placeholder="Ex: Devis IRVE - Borne DC"></div>
+      <div class="g2">
+        <div class="mf"><label>Type *</label><select id="nt-type"><option>Direction</option><option>Agence</option><option>Personnelle</option></select></div>
+        <div class="mf"><label>Statut initial</label><select id="nt-statut"><option>Brouillon</option><option>Active</option></select></div>
+      </div>
+      <div class="mf"><label>Dossier</label>
+        <select id="nt-folder">
+          <option value="commerce">Direction / Commerce</option>
+          <option value="travaux">Direction / Travaux</option>
+          <option value="agence">Agence</option>
+          <option value="perso">Mes trames</option>
+        </select>
+      </div>
+      <div class="g2">
+        <div class="mf"><label>Version</label><input type="text" id="nt-ver" value="v1.0"></div>
+        <div class="mf"><label>Visibilité</label><select><option>Selon affectation</option><option>Direction seulement</option><option>Tous</option></select></div>
+      </div>
+      <div class="mf"><label>Description</label><textarea id="nt-desc" placeholder="Usage prévu, notes..."></textarea></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" onclick="hideOverlay('ov-new-trame')">Annuler</button>
+      <button class="btn primary" onclick="createTrame()">Créer & ouvrir l'éditeur</button>
+    </div>
+  </div>
+</div>
+
+<!-- Nouveau dossier -->
+<div class="overlay" id="ov-new-folder">
+  <div class="modal">
+    <div class="modal-hdr">📁 Nouveau dossier<button class="x-btn" onclick="hideOverlay('ov-new-folder')">✕</button></div>
+    <div class="modal-body">
+      <div class="mf"><label>Nom du dossier *</label><input type="text" id="nf-nom" placeholder="Ex: IRVE, GMS, Pétrolier..."></div>
+      <div class="mf"><label>Dossier parent</label>
+        <select id="nf-parent">
+          <option value="dir">Trames Direction</option>
+          <option value="commerce">Direction / Commerce</option>
+          <option value="travaux">Direction / Travaux</option>
+          <option value="agence">Trames Agence</option>
+          <option value="root">Racine</option>
+        </select>
+      </div>
+      <div class="g2">
+        <div class="mf"><label>Accès</label>
+          <select>
+            <option>Direction uniquement</option>
+            <option>Direction + Directeurs agence</option>
+            <option>Tous les profils</option>
+          </select>
+        </div>
+        <div class="mf"><label>Verrouillage</label>
+          <select><option>Non verrouillé</option><option>Verrouillé</option></select>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" onclick="hideOverlay('ov-new-folder')">Annuler</button>
+      <button class="btn primary" onclick="createFolder()">Créer le dossier</button>
+    </div>
+  </div>
+</div>
+
+<!-- Gérer arborescence -->
+<div class="overlay" id="ov-arbo">
+  <div class="modal wide">
+    <div class="modal-hdr">⚙ Gérer l'arborescence<button class="x-btn" onclick="hideOverlay('ov-arbo')">✕</button></div>
+    <div class="modal-body">
+      <div style="font-size:12px;color:var(--muted);margin-bottom:10px">Glissez, renommez ou supprimez les dossiers. Les trames liées se déplacent avec leur dossier.</div>
+      <div class="arbo-list" id="arbo-list"></div>
+      <div style="margin-top:12px;display:flex;gap:8px">
+        <button class="btn" onclick="hideOverlay('ov-arbo');showOverlay('ov-new-folder')">➕ Nouveau dossier</button>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" onclick="hideOverlay('ov-arbo')">Fermer</button>
+      <button class="btn primary" onclick="hideOverlay('ov-arbo');toast('✅ Arborescence enregistrée')">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Sélectionner une trame pour devis -->
+<div class="overlay" id="ov-trame-sel">
+  <div class="modal wide" style="width:780px;max-width:96vw">
+    <div class="modal-hdr">📚 Insérer depuis une trame<button class="x-btn" onclick="hideOverlay('ov-trame-sel')">✕</button></div>
+    <div style="padding:8px 14px;border-bottom:1px solid var(--border);display:flex;gap:8px;background:#fafafa">
+      <div class="search-box" style="flex:1">🔍 <input type="text" id="sel-search" placeholder="Rechercher dans toutes les trames..." oninput="filterTramesSel(this.value)"></div>
+      <select class="fsel" onchange="filterTrameStype(this.value)">
+        <option value="">Tous types</option>
+        <option>Direction</option><option>Agence</option><option>Personnelle</option>
+      </select>
+    </div>
+    <div style="display:flex;height:380px;overflow:hidden">
+      <!-- Arborescence gauche -->
+      <div style="width:195px;min-width:195px;border-right:1px solid var(--border);overflow-y:auto;background:#fafafa;flex-shrink:0">
+        <div style="padding:8px 10px 3px;font-size:10px;text-transform:uppercase;color:var(--muted);letter-spacing:1px;font-weight:600">Dossiers</div>
+        <div id="sel-tree"></div>
+      </div>
+      <!-- Liste trames droite -->
+      <div style="flex:1;overflow-y:auto" id="trame-sel-list"></div>
+    </div>
+    <div class="modal-foot" style="justify-content:space-between">
+      <span style="font-size:11px;color:var(--muted)" id="sel-count">—</span>
+      <button class="btn" onclick="hideOverlay('ov-trame-sel')">Annuler</button>
+    </div>
+  </div>
+</div>
+
+<!-- Renommer dossier -->
+<div class="overlay" id="ov-rename">
+  <div class="modal" style="width:360px">
+    <div class="modal-hdr">✏ Renommer le dossier<button class="x-btn" onclick="hideOverlay('ov-rename')">✕</button></div>
+    <div class="modal-body">
+      <div class="mf"><label>Nouveau nom</label><input type="text" id="rename-input"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" onclick="hideOverlay('ov-rename')">Annuler</button>
+      <button class="btn primary" onclick="doRenameFolder()">Renommer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add line modal -->
+<div class="overlay" id="ov-add-line">
+  <div class="modal" style="width:400px">
+    <div class="modal-hdr">➕ Ajouter une ligne article<button class="x-btn" onclick="hideOverlay('ov-add-line')">✕</button></div>
+    <div class="modal-body">
+      <div class="mf"><label>Famille *</label>
+        <select id="al-famille"></select>
+      </div>
+      <div class="g2">
+        <div class="mf"><label>Code article</label><input type="text" id="al-code" placeholder="ART-001"></div>
+        <div class="mf"><label>Qté par défaut</label><input type="number" id="al-qte" value="1" min="0"></div>
+      </div>
+      <div class="mf"><label>Désignation *</label><input type="text" id="al-nom" placeholder="Libellé de l'article..."></div>
+      <div class="g3">
+        <div class="mf"><label>PA HT</label><input type="number" id="al-pa" value="0" min="0" step="0.01"></div>
+        <div class="mf"><label>PV HT</label><input type="number" id="al-pv" value="0" min="0" step="0.01"></div>
+        <div class="mf"><label>TVA %</label>
+          <select id="al-tva">
+            <option value="0">0 %</option>
+            <option value="5.5">5,5 %</option>
+            <option value="10">10 %</option>
+            <option value="20" selected>20 %</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" onclick="hideOverlay('ov-add-line')">Annuler</button>
+      <button class="btn primary" onclick="confirmAddLine()">Ajouter</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- Modal restaurer familles masquées -->
+<div class="overlay" id="ov-restore-fams">
+  <div class="modal" style="width:420px">
+    <div class="modal-hdr">♻ Familles masquées<button class="x-btn" onclick="hideOverlay('ov-restore-fams')">✕</button></div>
+    <div class="modal-body" style="padding:0">
+      <div style="padding:10px 14px;font-size:12px;color:var(--muted);border-bottom:1px solid var(--border)">
+        Cliquez sur une famille pour la réafficher dans l'éditeur.
+      </div>
+      <div id="restore-fams-list" style="max-height:340px;overflow-y:auto"></div>
+    </div>
+    <div class="modal-foot" style="justify-content:space-between">
+      <button class="btn danger" onclick="restoreAllFams()">♻ Tout restaurer</button>
+      <button class="btn" onclick="hideOverlay('ov-restore-fams')">Fermer</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== DATA =====
+let folders = [
+  { id:'dir', label:'Trames Direction', parent:null, icon:'📁', locked:false },
+  { id:'commerce', label:'Commerce', parent:'dir', icon:'📂', locked:false },
+  { id:'travaux', label:'Travaux', parent:'dir', icon:'📂', locked:false },
+  { id:'agence', label:'Trames Agence', parent:null, icon:'📁', locked:false },
+  { id:'perso', label:'Mes trames', parent:null, icon:'🔒', locked:true },
+];
+let trames = [
+  { id:1, nom:'Devis Auchan', type:'Direction', statut:'Verrouillée', version:'v2.1', lignes:14, date:'10/03/2026', par:'S. Martin', folder:'commerce', desc:'Trame officielle Auchan — GDS.',
+    articles:[
+      {code:'ART-001',nom:'Pompe immergée 4"',qte:2,pa:890,pv:1250,tva:20,famille:'DISTRIBUTION EN POMPES IMMERGEES'},
+      {code:'ART-044',nom:'Câblage HT 16mm²',qte:1,pa:600,pv:850,tva:20,famille:'INSTALLATION PETROLIERE'},
+      {code:'ART-012',nom:'Main d\'œuvre installation',qte:8,pa:45,pv:65,tva:20,famille:'ADMINISTRATIF ET DIVERS'},
+      {code:'ART-055',nom:'Coffret électrique IP55',qte:1,pa:280,pv:420,tva:20,famille:'EQUIPEMENTS DIVERS'},
+      {code:'ART-101',nom:'Cuve acier 5000L',qte:1,pa:3200,pv:4800,tva:20,famille:'STOCKAGE METALLIQUE'},
+      {code:'ART-102',nom:'Tuyauterie galva ø50',qte:12,pa:18,pv:28,tva:20,famille:'DISTRIBUTION'},
+      {code:'ART-103',nom:'Vanne quart de tour DN50',qte:3,pa:65,pv:110,tva:20,famille:'DISTRIBUTION'},
+    ] },
+  { id:2, nom:'Devis Leclerc', type:'Direction', statut:'Active', version:'v1.3', lignes:11, date:'05/03/2026', par:'S. Martin', folder:'commerce', desc:'Trame standard E.Leclerc.',
+    articles:[
+      {code:'ART-001',nom:'Pompe immergée 4"',qte:1,pa:890,pv:1250,tva:20,famille:'DISTRIBUTION EN POMPES IMMERGEES'},
+      {code:'ART-015',nom:'Tuyauterie PE ø50',qte:20,pa:10,pv:18,tva:20,famille:'DISTRIBUTION'},
+      {code:'ART-012',nom:'Main d\'œuvre',qte:6,pa:45,pv:65,tva:20,famille:'ADMINISTRATIF ET DIVERS'},
+      {code:'ART-201',nom:'Borne AC 7kW T2',qte:1,pa:580,pv:890,tva:20,famille:'DISTRIBUTION ADBLUE'},
+    ] },
+  { id:3, nom:'Devis Pétrole Standard', type:'Direction', statut:'Active', version:'v3.0', lignes:22, date:'28/02/2026', par:'L. Dupont', folder:'commerce', desc:'Stations-service pétrolières.',
+    articles:[
+      {code:'ART-089',nom:'Cuve FV 20000L',qte:1,pa:10200,pv:14500,tva:20,famille:'STOCKAGE METALLIQUE'},
+      {code:'ART-090',nom:'Dépotoir inox 2000L',qte:2,pa:680,pv:980,tva:20,famille:'STOCKAGE METALLIQUE'},
+      {code:'ART-091',nom:'Passage de cuve',qte:4,pa:220,pv:320,tva:20,famille:'INSTALLATION PETROLIERE'},
+      {code:'ART-092',nom:'Dégazeur automatique',qte:2,pa:140,pv:210,tva:20,famille:'INSTALLATION PETROLIERE'},
+      {code:'ART-093',nom:'Panneau signalétique carburant',qte:3,pa:85,pv:140,tva:20,famille:'SIGNALETIQUE'},
+      {code:'ART-094',nom:'Étude de sol',qte:1,pa:800,pv:1200,tva:20,famille:'ETUDES'},
+    ] },
+  { id:4, nom:'Devis IRVE - Borne AC', type:'Direction', statut:'Verrouillée', version:'v1.2', lignes:9, date:'14/01/2026', par:'L. Dupont', folder:'commerce', desc:'IRVE — Borne AC — v1.2 (Janvier 2026)',
+    articles:[
+      {code:'ART-201',nom:'Borne AC 7kW T2',qte:1,pa:580,pv:890,tva:20,famille:'DISTRIBUTION ADBLUE'},
+      {code:'ART-202',nom:'Câble T2 5m',qte:1,pa:75,pv:120,tva:20,famille:'EQUIPEMENTS DIVERS'},
+      {code:'ART-203',nom:'Tableau IRVE',qte:1,pa:310,pv:480,tva:20,famille:'INSTALLATION PETROLIERE'},
+      {code:'ART-012',nom:'Main d\'œuvre',qte:4,pa:45,pv:65,tva:20,famille:'ADMINISTRATIF ET DIVERS'},
+    ] },
+  { id:5, nom:'Génie Civil - Fondations', type:'Direction', statut:'Active', version:'v1.0', lignes:18, date:'20/02/2026', par:'P. Bernard', folder:'travaux', desc:'Fondations standard.',
+    articles:[
+      {code:'TRV-001',nom:'Terrassement m³',qte:50,pa:15,pv:22,tva:20,famille:'GENIE CIVIL'},
+      {code:'TRV-002',nom:'Béton armé m³',qte:8,pa:130,pv:180,tva:20,famille:'GENIE CIVIL'},
+      {code:'TRV-003',nom:'Ferraillage kg',qte:600,pa:1.4,pv:2.1,tva:20,famille:'GENIE CIVIL'},
+      {code:'TRV-004',nom:'Étude de structure',qte:1,pa:1200,pv:1800,tva:20,famille:'ETUDES'},
+    ] },
+  { id:6, nom:'ICPE Type 4', type:'Direction', statut:'Brouillon', version:'v0.2', lignes:31, date:'08/03/2026', par:'P. Bernard', folder:'travaux', desc:'[BROUILLON] ICPE type 4.',
+    articles:[
+      {code:'TRV-010',nom:'Étude ICPE forfait',qte:1,pa:2400,pv:3500,tva:20,famille:'ETUDES'},
+      {code:'TRV-011',nom:'Dossier administratif',qte:1,pa:1200,pv:1800,tva:20,famille:'ADMINISTRATIF ET DIVERS'},
+      {code:'TRV-012',nom:'Rapport de contrôle',qte:1,pa:600,pv:950,tva:20,famille:'TRAVAUX SUITE CONTRÔLE ICPE'},
+    ] },
+  { id:7, nom:'Devis Agence Nord - GMS', type:'Agence', statut:'Active', version:'v1.1', lignes:8, date:'12/03/2026', par:'R. Lefebvre', folder:'agence', desc:'Agence Nord — GMS.',
+    articles:[
+      {code:'ART-001',nom:'Pompe immergée 4"',qte:1,pa:890,pv:1190,tva:20,famille:'DISTRIBUTION EN POMPES IMMERGEES'},
+      {code:'ART-015',nom:'Tuyauterie PE',qte:15,pa:10,pv:18,tva:20,famille:'DISTRIBUTION'},
+    ] },
+  { id:8, nom:'Mon template perso IRVE', type:'Personnelle', statut:'Brouillon', version:'v0.1', lignes:5, date:'13/03/2026', par:'M. Thuilliez', folder:'perso', desc:'Variante personnelle IRVE.',
+    articles:[
+      {code:'ART-201',nom:'Borne AC 7kW T2',qte:1,pa:580,pv:890,tva:20,famille:'DISTRIBUTION ADBLUE'},
+      {code:'ART-012',nom:'Main d\'œuvre',qte:3,pa:45,pv:65,tva:20,famille:'ADMINISTRATIF ET DIVERS'},
+    ] },
+];
+
+let selId = null, editId = null;
+let ftxt='', ftyp='', fstat='', fcur='all', fcurLabel='Toutes les trames';
+let treeOpen = { dir:true, agence:false, perso:false };
+let renameFolderId = null;
+let devisLines = [];
+
+// ===== VIEWS =====
+function goView(name) {
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  if(name==='biblio') document.getElementById('view-biblio').classList.add('active');
+  else if(name==='editor') document.getElementById('view-editor').classList.add('active');
+  else if(name==='devis-new') { initDevis(null); document.getElementById('view-devis').classList.add('active'); }
+  else if(name==='devis') document.getElementById('view-devis').classList.add('active');
+}
+
+// ===== BADGES =====
+function bType(t){ return t==='Direction'?'<span class="badge b-dir">Direction</span>':t==='Agence'?'<span class="badge b-ag">Agence</span>':'<span class="badge b-perso">Personnelle</span>'; }
+function bStat(s){ return s==='Verrouillée'?'<span class="badge b-lock">🔒 Verrouillée</span>':s==='Active'?'<span class="badge b-active">✔ Active</span>':'<span class="badge b-draft">✏ Brouillon</span>'; }
+
+// ===== TREE =====
+function renderTree() {
+  const root = document.getElementById('tree-root');
+  let html = '';
+  // All
+  html += treeItem('all','Toutes les trames','📚',null,false,fcur==='all');
+  // Dir
+  const dirOpen = treeOpen['dir'];
+  const dirCount = trames.filter(t=>['commerce','travaux'].includes(t.folder)).length;
+  html += treeItem('dir','Trames Direction','📁',dirCount,true,fcur==='dir',dirOpen,'indent0');
+  if(dirOpen){
+    const cc=trames.filter(t=>t.folder==='commerce').length;
+    const tc=trames.filter(t=>t.folder==='travaux').length;
+    // look for extra folders under commerce/travaux
+    const extraFolders = folders.filter(f=>f.parent==='commerce'||f.parent==='travaux');
+    html += treeItem('commerce','Commerce','📂',cc,false,fcur==='commerce',false,'indent1');
+    extraFolders.filter(f=>f.parent==='commerce').forEach(f=>{
+      html += treeItem(f.id,f.label,f.icon,trames.filter(t=>t.folder===f.id).length,false,fcur===f.id,false,'indent2');
+    });
+    html += treeItem('travaux','Travaux','📂',tc,false,fcur==='travaux',false,'indent1');
+    extraFolders.filter(f=>f.parent==='travaux').forEach(f=>{
+      html += treeItem(f.id,f.label,f.icon,trames.filter(t=>t.folder===f.id).length,false,fcur===f.id,false,'indent2');
+    });
+  }
+  // Extra root folders (added by user, parent=dir or parent=root)
+  folders.filter(f=>f.parent===null && !['dir','agence','perso'].includes(f.id)).forEach(f=>{
+    html += treeItem(f.id,f.label,f.icon,trames.filter(t=>t.folder===f.id).length,false,fcur===f.id,false,'indent0');
+  });
+  // Agence
+  const agOpen = treeOpen['agence'];
+  const agCount = trames.filter(t=>t.folder==='agence').length;
+  html += treeItem('agence','Trames Agence','📁',agCount,true,fcur==='agence',agOpen,'indent0');
+  if(agOpen){
+    folders.filter(f=>f.parent==='agence').forEach(f=>{
+      html += treeItem(f.id,f.label,f.icon,trames.filter(t=>t.folder===f.id).length,false,fcur===f.id,false,'indent1');
+    });
+  }
+  // Perso
+  const persoOpen = treeOpen['perso'];
+  const persoCount = trames.filter(t=>t.folder==='perso').length;
+  html += treeItem('perso','Mes trames','🔒',persoCount,true,fcur==='perso',persoOpen,'indent0');
+  if(persoOpen){
+    folders.filter(f=>f.parent==='perso').forEach(f=>{
+      html += treeItem(f.id,f.label,f.icon,trames.filter(t=>t.folder===f.id).length,false,fcur===f.id,false,'indent1');
+    });
+  }
+  root.innerHTML = html;
+}
+function treeItem(id,label,icon,count,hasChildren,isActive,isOpen,indent='indent0'){
+  const indentPx = indent==='indent0'?10:indent==='indent1'?24:38;
+  const arrow = hasChildren ? `<span class="arrow ${isOpen?'open':''}" onclick="toggleTree('${id}',event)">▶</span>` : '<span class="arrow"></span>';
+  const cnt = count!==null&&count!==false ? `<span class="cnt">${count}</span>` : '';
+  return `<div class="t-item${isActive?' active':''}" style="padding-left:${indentPx}px" onclick="selectFolder('${id}','${label}')">
+    ${arrow}<span class="ico">${icon}</span><span class="lbl">${label}</span>${cnt}
+  </div>`;
+}
+function toggleTree(id,e){
+  e.stopPropagation();
+  if(treeOpen[id]===undefined) treeOpen[id]=false;
+  treeOpen[id]=!treeOpen[id];
+  renderTree();
+}
+function selectFolder(id,label){
+  fcur=id; fcurLabel=label;
+  document.getElementById('tb-sub').textContent='/ '+label;
+  renderTree();
+  renderTable();
+}
+
+// ===== TABLE =====
+function renderTable(){
+  let rows = trames.filter(t=>{
+    if(fcur!=='all'&&t.folder!==fcur)return false;
+    if(ftxt&&!t.nom.toLowerCase().includes(ftxt.toLowerCase()))return false;
+    if(ftyp&&t.type!==ftyp)return false;
+    if(fstat&&t.statut!==fstat)return false;
+    return true;
+  });
+  document.getElementById('st-label').textContent=rows.length+' trame'+(rows.length>1?'s':'')+' — '+fcurLabel;
+  document.getElementById('trame-body').innerHTML=rows.map(t=>`
+    <tr id="r${t.id}" class="${selId===t.id?'sel':''}" onclick="selTrame(${t.id})">
+      <td><input type="checkbox" onclick="event.stopPropagation()"></td>
+      <td><div class="nc"><span>${t.statut==='Verrouillée'?'🔒':'📄'}</span><span style="font-weight:500">${t.nom}</span></div></td>
+      <td>${bType(t.type)}</td>
+      <td>${bStat(t.statut)}</td>
+      <td class="cm">${t.version}</td>
+      <td class="cm">${t.lignes} lignes</td>
+      <td class="cm">${t.date}</td>
+      <td class="cm">${t.par}</td>
+      <td><div class="row-acts">
+        <button class="ra" onclick="event.stopPropagation();useTrame(${t.id})">↗ Devis</button>
+        ${t.statut!=='Verrouillée'?`<button class="ra" onclick="event.stopPropagation();editTrame(${t.id})">✏</button>`:''}
+        <button class="ra" onclick="event.stopPropagation();dupTrame(${t.id})">⧉</button>
+        ${t.statut!=='Verrouillée'?`<button class="ra red" onclick="event.stopPropagation();delTrame(${t.id})">✕</button>`:''}
+      </div></td>
+    </tr>`).join('');
+}
+function selTrame(id){
+  selId=id;
+  const t=trames.find(x=>x.id===id);
+  document.querySelectorAll('tbody tr').forEach(r=>r.classList.remove('sel'));
+  const r=document.getElementById('r'+id);if(r)r.classList.add('sel');
+  ['btn-dup','btn-use'].forEach(b=>{ const el=document.getElementById(b);el.disabled=false; });
+  const bEdit=document.getElementById('btn-edit'); bEdit.disabled=t.statut==='Verrouillée';
+  const bLock=document.getElementById('btn-lock'); bLock.disabled=false;
+  bLock.textContent=t.statut==='Verrouillée'?'🔓 Déverrouiller':'🔒 Verrouiller';
+  renderDetail(t);
+}
+function renderDetail(t){
+  const ht=t.articles.reduce((s,a)=>s+a.qte*a.pv,0);
+  document.getElementById('dp-content').innerHTML=`
+    <div class="dp-sec">
+      <div class="dp-lbl">Trame</div>
+      <div class="dp-val" style="font-weight:600;font-size:13px;margin-bottom:5px">${t.nom}</div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap">${bType(t.type)} ${bStat(t.statut)}</div>
+    </div>
+    ${t.desc?`<div class="dp-sec"><div class="dp-lbl">Description</div><div class="dp-val" style="color:#555;line-height:1.5;font-size:11px">${t.desc}</div></div>`:''}
+    <div class="dp-sec">
+      <div class="dp-lbl">Version</div>
+      <div class="dp-val" style="font-weight:500">${t.version}</div>
+      <div style="color:#aaa;font-size:10px;margin-top:2px">Modifié le ${t.date} — ${t.par}</div>
+    </div>
+    <div class="dp-sec">
+      <div class="dp-lbl">Aperçu articles (${t.lignes} lignes)</div>
+      <div style="margin-top:6px">
+        <div style="display:flex;font-size:10px;color:#aaa;padding:2px 0;border-bottom:1px solid #eee;gap:5px">
+          <span style="min-width:60px">Code</span><span style="flex:1">Désignation</span><span>Qté</span><span style="min-width:55px;text-align:right">PV HT</span>
+        </div>
+        ${t.articles.map(a=>`<div class="dp-line"><span class="dcode">${a.code}</span><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${a.nom}</span><span style="color:#888">x${a.qte}</span><span style="min-width:55px;text-align:right">${fmtNum(a.pv)} €</span></div>`).join('')}
+        ${t.lignes>t.articles.length?`<div style="color:#aaa;font-size:10px;margin-top:3px;font-style:italic">+ ${t.lignes-t.articles.length} autres…</div>`:''}
+      </div>
+    </div>
+    <div class="dp-sec">
+      <div class="dp-lbl">Total estimé HT</div>
+      <div style="font-size:16px;font-weight:700;color:var(--blue)">${fmtNum(ht)} €</div>
+    </div>
+    <div class="dp-acts">
+      <button class="btn primary btn-full" onclick="useTrame(${t.id})">↗ Utiliser dans un devis</button>
+      ${t.statut!=='Verrouillée'?`<button class="btn btn-full" onclick="editTrame(${t.id})">✏ Modifier la trame</button>`:`<button class="btn btn-full" disabled>🔒 Trame verrouillée</button>`}
+      <button class="btn btn-full" onclick="dupTrame(${t.id})">⧉ Dupliquer</button>
+    </div>`;
+}
+
+// ===== ACTIONS TRAMES =====
+function filterTxt(v){ftxt=v;renderTable();}
+function filterTyp(v){ftyp=v;renderTable();}
+function filterStat(v){fstat=v;renderTable();}
+function selAll(cb){document.querySelectorAll('#trame-body input[type=checkbox]').forEach(c=>c.checked=cb.checked);}
+
+function doDuplicate(){if(selId)dupTrame(selId);}
+function doEdit(){if(selId)editTrame(selId);}
+function doUse(){if(selId)useTrame(selId);}
+function doToggleLock(){
+  if(!selId)return;
+  const t=trames.find(x=>x.id===selId);
+  t.statut=t.statut==='Verrouillée'?'Active':'Verrouillée';
+  renderTable(); selTrame(selId);
+  toast(t.statut==='Verrouillée'?'🔒 Trame verrouillée':'🔓 Trame déverrouillée');
+}
+function dupTrame(id){
+  const t=trames.find(x=>x.id===id);
+  const newT={...t,id:Date.now(),nom:t.nom+' (copie)',statut:'Brouillon',folder:'perso',version:'v0.1',par:'M. Thuilliez',date:today()};
+  newT.articles=[...t.articles.map(a=>({...a}))];
+  trames.push(newT);
+  renderTable(); renderTree();
+  toast('⧉ "'+t.nom+'" dupliqué dans "Mes trames"');
+}
+function delTrame(id){
+  const t=trames.find(x=>x.id===id);
+  if(!confirm('Supprimer "'+t.nom+'" ?'))return;
+  trames.splice(trames.findIndex(x=>x.id===id),1);
+  if(selId===id){selId=null;document.getElementById('dp-content').innerHTML='<div class="dp-empty"><div style="font-size:28px;margin-bottom:8px">📋</div>Sélectionnez une trame</div>';}
+  renderTable(); renderTree(); toast('🗑 Trame supprimée');
+}
+function editTrame(id){
+  const t=trames.find(x=>x.id===id);
+  if(t.statut==='Verrouillée'){toast('⛔ Trame verrouillée');return;}
+  editId=id;
+  document.getElementById('ed-breadcrumb').textContent='/ '+t.nom;
+  document.getElementById('ed-nom').value=t.nom;
+  document.getElementById('ed-version').value=t.version;
+  document.getElementById('ed-type').value=t.type;
+  document.getElementById('ed-statut').value=t.statut;
+  document.getElementById('ed-folder').value=t.folder;
+  document.getElementById('ed-desc').value=t.desc||'';
+  hiddenFamsEditor.clear();
+  renderArticles(t.articles);
+  renderEdDroits();
+  goView('editor');
+}
+function useTrame(id){
+  const t=trames.find(x=>x.id===id);
+  initDevis(t);
+  goView('devis');
+}
+
+// ===== NATURE / FAMILLE HIERARCHY =====
+const NATURES = [
+  {
+    id:'petrole', label:'PÉTROLE', color:'#7a3a00', icon:'🛢',
+    familles:[
+      {label:'STOCKAGE METALLIQUE',              color:'#1a4a8a'},
+      {label:'DISTRIBUTION',                     color:'#2a6e3a'},
+      {label:'DISTRIBUTION GESTION PRIVÉE',      color:'#7a3a00'},
+      {label:'DISTRIBUTION ADBLUE',              color:'#8a1a1a'},
+      {label:'DISTRIBUTION EN POMPES IMMERGEES', color:'#3a5a8a'},
+      {label:'METALLERIE',                       color:'#6a3a8a'},
+      {label:'METALLERIE PHOTOVOLTAÏQUE',        color:'#1a6a6a'},
+      {label:'SIGNALETIQUE',                     color:'#8a6a00'},
+      {label:'EQUIPEMENTS DIVERS',               color:'#4a4a8a'},
+      {label:'INSTALLATION PETROLIERE',          color:'#1a6a3a'},
+      {label:'GENIE CIVIL',                      color:'#7a5a00'},
+      {label:'DEMANTELEMENT',                    color:'#6a1a2a'},
+      {label:'GPL - C',                          color:'#3a7a4a'},
+      {label:'ETUDES',                           color:'#1a3a7a'},
+      {label:'ADMINISTRATIF ET DIVERS',          color:'#7a3a6a'},
+      {label:'TRAVAUX SUITE CONTRÔLE ICPE',      color:'#4a6a1a'},
+      {label:'GNC',                              color:'#6a4a1a'},
+    ]
+  },
+  {
+    id:'irve', label:'IRVE', color:'#1a5a2a', icon:'⚡',
+    familles:[
+      {label:'GÉNIE CIVIL IRVE',             color:'#1a5a2a'},
+      {label:'BORNE DE RECHARGE AC',         color:'#2a7a3a'},
+      {label:'BORNE DE RECHARGE DC',         color:'#0a4a1a'},
+      {label:'CÂBLAGE & RACCORDEMENT',       color:'#1a6a4a'},
+      {label:'TABLEAU ÉLECTRIQUE IRVE',      color:'#3a5a1a'},
+      {label:'ÉTUDES & INGÉNIERIE IRVE',     color:'#2a4a6a'},
+      {label:'SIGNALÉTIQUE IRVE',            color:'#5a3a1a'},
+      {label:'ADMINISTRATIF & DIVERS IRVE',  color:'#4a2a5a'},
+    ]
+  }
+];
+// Flat list keeping backward compat
+const FAMILIES = NATURES.flatMap(n=>n.familles.map(f=>f.label));
+function getFamData(label){ for(const n of NATURES) for(const f of n.familles) if(f.label===label) return {...f,nature:n.id,natureLabel:n.label,natureColor:n.color,natureIcon:n.icon}; return {label,color:'#555',nature:'petrole',natureLabel:'PÉTROLE',natureColor:'#7a3a00',natureIcon:'🛢'}; }
+function famColor(fam){ return getFamData(fam).color; }
+function famBgColor(fam){ return famColor(fam)+'18'; }
+let natureOpen = {petrole:true, irve:true};
+
+// ===== EDITOR =====
+let edArticles = [];
+let edView = 'famille'; // 'famille' | 'flat'
+let edArtSearch = '';
+let edArtFamFilter = '';
+let famOpen = {};
+
+function populateFamFilter(){
+  const sel = document.getElementById('fam-filter');
+  if(!sel) return;
+  sel.innerHTML='<option value="">Toutes les familles</option>';
+  NATURES.forEach(n=>{
+    const og=document.createElement('optgroup');
+    og.label=n.icon+' '+n.label;
+    n.familles.forEach(f=>{
+      const o=document.createElement('option');
+      o.value=f.label; o.textContent=f.label; og.appendChild(o);
+    });
+    sel.appendChild(og);
+  });
+}
+
+function renderArticles(arts){
+  edArticles = arts.map(a=>({...a}));
+  // Ensure every article has a famille
+  edArticles.forEach(a=>{ if(!a.famille) a.famille = FAMILIES[0]; });
+  // Open all families by default
+  FAMILIES.forEach(f=>{ if(famOpen[f]===undefined) famOpen[f]=true; });
+  populateFamFilter();
+  refreshArticlesTable();
+}
+
+function setView(v){
+  edView = v;
+  document.getElementById('vbtn-famille').classList.toggle('active', v==='famille');
+  document.getElementById('vbtn-flat').classList.toggle('active', v==='flat');
+  refreshArticlesTable();
+}
+
+function filterArticles(v){ edArtSearch=v; refreshArticlesTable(); }
+function filterArticlesByFam(v){ edArtFamFilter=v; refreshArticlesTable(); }
+let edNatureFilter = '';
+function filterNature(v){
+  edNatureFilter=v;
+  // When nature selected, repopulate fam filter with only that nature's families
+  const sel=document.getElementById('fam-filter');
+  if(!sel) return;
+  sel.innerHTML='<option value="">Toutes les familles</option>';
+  const natures = v ? NATURES.filter(n=>n.id===v) : NATURES;
+  natures.forEach(n=>{
+    const og=document.createElement('optgroup');
+    og.label=n.icon+' '+n.label;
+    n.familles.forEach(f=>{
+      const o=document.createElement('option');
+      o.value=f.label; o.textContent=f.label; og.appendChild(o);
+    });
+    sel.appendChild(og);
+  });
+  edArtFamFilter='';
+  refreshArticlesTable();
+}
+function expandAllFams(){ hiddenFamsEditor.clear(); FAMILIES.forEach(f=>famOpen[f]=true); NATURES.forEach(n=>natureOpen[n.id]=true); refreshArticlesTable(); updateRestoreBtn('editor'); }
+function expandAllFamsDv(){ hiddenFamsDevis.clear(); ALL_FAMILLES.forEach(f=>dvFamOpen[f.label]=true); NATURES.forEach(n=>dvNatOpen[n.id]=true); renderDevisLines(); updateRestoreBtn('devis'); }
+function collapseAllFamsDv(){ ALL_FAMILLES.forEach(f=>dvFamOpen[f.label]=false); NATURES.forEach(n=>dvNatOpen[n.id]=false); renderDevisLines(); }
+function collapseAllFams(){ FAMILIES.forEach(f=>famOpen[f]=false); NATURES.forEach(n=>natureOpen[n.id]=false); refreshArticlesTable(); }
+
+function getVisibleArticles(){
+  return edArticles.filter(a=>{
+    if(edArtSearch && !a.nom.toLowerCase().includes(edArtSearch.toLowerCase()) && !(a.code||'').toLowerCase().includes(edArtSearch.toLowerCase())) return false;
+    if(edArtFamFilter && a.famille !== edArtFamFilter) return false;
+    if(edNatureFilter && getFamData(a.famille).nature !== edNatureFilter) return false;
+    return true;
+  });
+}
+
+function refreshArticlesTable(){
+  const total = edArticles.reduce((s,a)=>s+(a.qte||0)*(a.pv||0),0);
+  const visible = getVisibleArticles();
+  document.getElementById('ed-nb-lines').textContent = edArticles.length+' ligne(s)';
+  document.getElementById('ed-total').textContent = fmtNum(total)+' €';
+  document.getElementById('gt-lines').textContent = edArticles.length;
+
+  const container = document.getElementById('articles-container');
+
+  if(edView === 'flat'){
+    renderFlatView(container, visible);
+  } else {
+    renderFamilyView(container, visible);
+  }
+}
+
+function renderFamilyView(container, visible){
+  const usedFamLabels = FAMILIES.filter(f => {
+    if(edArtFamFilter || edArtSearch) return visible.some(a=>a.famille===f);
+    return true;
+  });
+  const usedNatures = NATURES.filter(n=>n.familles.some(f=>usedFamLabels.includes(f.label)));
+  document.getElementById('gt-fams').textContent = [...new Set(edArticles.map(a=>a.famille))].length;
+
+  let html = '';
+  usedNatures.forEach(nature => {
+    const natFams = nature.familles.filter(f=>usedFamLabels.includes(f.label) && !hiddenFamsEditor.has(f.label));
+    const natArts = visible.filter(a=>natFams.some(f=>f.label===a.famille));
+    const natTot  = natArts.reduce((s,a)=>s+(a.qte||0)*(a.pv||0),0);
+    const natIsOpen = natureOpen[nature.id] !== false;
+
+    html += `<div style="margin-bottom:8px;border:1.5px solid ${nature.color}44;border-radius:6px;overflow:hidden">
+      <div style="display:flex;align-items:center;gap:8px;padding:8px 12px;background:${nature.color}12;cursor:pointer;user-select:none" onclick="toggleNature('${nature.id}')">
+        <span style="font-size:15px">${nature.icon}</span>
+        <span style="font-size:13px;font-weight:700;color:${nature.color};flex:1;letter-spacing:.4px">${nature.label}</span>
+        <span style="font-size:11px;color:${nature.color};opacity:.7">${natArts.length} article${natArts.length>1?'s':''}</span>
+        <span style="font-size:13px;font-weight:700;color:${nature.color};min-width:100px;text-align:right">${fmtNum(natTot)} €</span>
+        <span style="font-size:10px;margin-left:6px;color:${nature.color}">${natIsOpen?'▼':'▶'}</span>
+      </div>
+      <div style="display:${natIsOpen?'block':'none'}">`;
+
+    natFams.forEach(fam => {
+      const famArts = visible.filter(a=>a.famille===fam.label).map(a=>({...a,_vi:edArticles.indexOf(a)}));
+      const famTot  = famArts.reduce((s,a)=>s+(a.qte||0)*(a.pv||0),0);
+      const isOpen  = famOpen[fam.label] !== false;
+      const c = fam.color;
+      html += `<div class="fam-group">
+        <div class="fam-hdr" style="padding-left:24px" onclick="toggleFam('${fam.label.replace(/'/g,"\\'")}')">
+          <span class="fam-arrow ${isOpen?'open':''}">▶</span>
+          <span style="width:8px;height:8px;border-radius:2px;background:${c};display:inline-block;flex-shrink:0"></span>
+          <span class="fam-name" style="color:${c}">${fam.label}</span>
+          <span class="fam-count">${famArts.length} art.</span>
+          <span class="fam-total" style="color:${c}">${fmtNum(famTot)} €</span>
+          <button class="fam-add-btn" style="border-color:${c};color:${c}" onclick="event.stopPropagation();addLineToFam('${fam.label.replace(/'/g,"\\'")}')">➕ Ajouter</button>
+          ${famArts.length===0 ? masquerBtn('editor', fam.label) : ''}
+        </div>
+        <div class="fam-body ${isOpen?'':'collapsed'}">
+          <table class="articles-table"><thead><tr>
+            <th style="width:28px;padding-left:28px">#</th>
+            <th style="width:100px">Code</th><th>Désignation</th>
+            <th style="width:55px">Qté</th><th style="width:85px">PA HT</th>
+            <th style="width:85px">PV HT</th><th style="width:55px">TVA%</th>
+            <th style="width:90px;text-align:right">Total HT</th><th style="width:28px"></th>
+          </tr></thead><tbody>
+            ${famArts.length===0
+              ? '<tr><td colspan="9" style="text-align:center;color:#bbb;padding:8px;font-size:11px;font-style:italic;padding-left:28px">Aucun article — ➕ pour en ajouter</td></tr>'
+              : famArts.map(a=>artRow(a._vi,a,false)).join('')}
+          </tbody><tfoot>
+            <tr class="fam-subtotal">
+              <td colspan="7" style="text-align:right;font-size:11px;padding-left:28px">Sous-total ${fam.label} :</td>
+              <td style="text-align:right;font-weight:600;color:${c}">${fmtNum(famTot)} €</td><td></td>
+            </tr>
+          </tfoot></table>
+        </div>
+      </div>`;
+    });
+    html += `</div></div>`;
+  });
+  if(!html) html = '<div style="text-align:center;color:#bbb;padding:20px;font-size:12px">Aucun article trouvé</div>';
+  container.innerHTML = html;
+}
+
+function toggleNature(id){ natureOpen[id]=!natureOpen[id]; refreshArticlesTable(); }
+
+function renderFlatView(container, visible){
+  document.getElementById('gt-fams').textContent = FAMILIES.filter(f=>edArticles.some(a=>a.famille===f)).length;
+  if(visible.length===0){
+    container.innerHTML='<div style="text-align:center;color:#bbb;padding:24px;font-size:12px">Aucun article trouvé</div>';
+    return;
+  }
+  container.innerHTML = `<table class="articles-table-flat">
+    <thead><tr>
+      <th style="width:28px">#</th>
+      <th style="width:140px">Famille</th>
+      <th style="width:100px">Code</th>
+      <th>Désignation</th>
+      <th style="width:55px">Qté</th>
+      <th style="width:85px">PA HT</th>
+      <th style="width:85px">PV HT</th>
+      <th style="width:55px">TVA%</th>
+      <th style="width:90px;text-align:right">Total HT</th>
+      <th style="width:28px"></th>
+    </tr></thead>
+    <tbody>
+      ${visible.map(a => {
+        const i = edArticles.indexOf(a);
+        const tot = (a.qte||0)*(a.pv||0);
+        const c = famColor(a.famille||FAMILIES[0]);
+        const bg = famBgColor(a.famille||FAMILIES[0]);
+        return `<tr>
+          <td style="text-align:center;color:#aaa;font-size:11px">${i+1}</td>
+          <td><span class="fam-badge" style="background:${bg};color:${c};border:1px solid ${c}33" title="${a.famille||''}">${a.famille||'—'}</span></td>
+          <td><input value="${a.code||''}" placeholder="Code" onchange="edArt(${i},'code',this.value)"></td>
+          <td><input value="${a.nom||''}" placeholder="Désignation" onchange="edArt(${i},'nom',this.value)"></td>
+          <td><input value="${a.qte||''}" type="number" min="0" step="0.01" onchange="edArt(${i},'qte',+this.value)" style="text-align:right"></td>
+          <td><input value="${fmtNum(a.pa||0)}" type="number" min="0" step="0.01" onchange="edArt(${i},'pa',+this.value)" style="text-align:right"></td>
+          <td><input value="${fmtNum(a.pv||0)}" type="number" min="0" step="0.01" onchange="edArt(${i},'pv',+this.value)" style="text-align:right"></td>
+          <td><input value="${a.tva||20}" type="number" min="0" step="1" onchange="edArt(${i},'tva',+this.value)" style="text-align:right"></td>
+          <td style="text-align:right;font-weight:500;color:var(--blue)">${fmtNum(tot)} €</td>
+          <td><button class="del-line" onclick="delArtLine(${i})">✕</button></td>
+        </tr>`;
+      }).join('')}
+    </tbody>
+  </table>`;
+}
+
+function artRow(i, a, showFam){
+  const tot = (a.qte||0)*(a.pv||0);
+  return `<tr>
+    <td style="text-align:center;color:#aaa;font-size:11px">${i+1}</td>
+    <td><input value="${a.code||''}" placeholder="Code art." onchange="edArt(${i},'code',this.value)"></td>
+    <td><input value="${a.nom||''}" placeholder="Désignation" onchange="edArt(${i},'nom',this.value)"></td>
+    <td><input value="${a.qte||''}" type="number" min="0" step="0.01" onchange="edArt(${i},'qte',+this.value)" style="text-align:right"></td>
+    <td><input value="${fmtNum(a.pa||0)}" type="number" min="0" step="0.01" onchange="edArt(${i},'pa',+this.value)" style="text-align:right"></td>
+    <td><input value="${fmtNum(a.pv||0)}" type="number" min="0" step="0.01" onchange="edArt(${i},'pv',+this.value)" style="text-align:right"></td>
+    <td><input value="${a.tva||20}" type="number" min="0" step="1" onchange="edArt(${i},'tva',+this.value)" style="text-align:right"></td>
+    <td style="text-align:right;font-weight:500;color:var(--blue2)">${fmtNum(tot)} €</td>
+    <td><button class="del-line" onclick="delArtLine(${i})">✕</button></td>
+  </tr>`;
+}
+
+function toggleFam(fam){
+  famOpen[fam] = !famOpen[fam];
+  refreshArticlesTable();
+}
+
+function addArticleLineInFam(){
+  // Add to first family or show picker
+  showAddLineModal();
+}
+
+function addLineToFam(fam){
+  edArticles.push({code:'',nom:'',qte:1,pa:0,pv:0,tva:20,famille:fam});
+  famOpen[fam] = true;
+  refreshArticlesTable();
+}
+
+function confirmAddLine(){
+  const fam = document.getElementById('al-famille').value;
+  const nom = document.getElementById('al-nom').value.trim();
+  if(!nom){ alert('Veuillez saisir une désignation.'); return; }
+  edArticles.push({
+    code: document.getElementById('al-code').value,
+    nom, famille: fam,
+    qte: +document.getElementById('al-qte').value||1,
+    pa: +document.getElementById('al-pa').value||0,
+    pv: +document.getElementById('al-pv').value||0,
+    tva: +document.getElementById('al-tva').value||20
+  });
+  famOpen[fam]=true;
+  hideOverlay('ov-add-line');
+  refreshArticlesTable();
+}
+
+function showAddLineModal(){
+  const sel = document.getElementById('al-famille');
+  sel.innerHTML='';
+  NATURES.forEach(n=>{
+    const og=document.createElement('optgroup');
+    og.label=n.icon+' '+n.label;
+    n.familles.forEach(f=>{
+      const o=document.createElement('option');
+      o.value=f.label; o.textContent=f.label; og.appendChild(o);
+    });
+    sel.appendChild(og);
+  });
+  if(edArtFamFilter) sel.value = edArtFamFilter;
+  document.getElementById('al-code').value='';
+  document.getElementById('al-nom').value='';
+  document.getElementById('al-qte').value='1';
+  document.getElementById('al-pa').value='0';
+  document.getElementById('al-pv').value='0';
+  document.getElementById('al-tva').value='20';
+  showOverlay('ov-add-line');
+}
+
+function edArt(i,k,v){
+  edArticles[i][k]=v;
+  refreshArticlesTable();
+}
+
+function delArtLine(i){
+  edArticles.splice(i,1);
+  refreshArticlesTable();
+}
+
+function addArticleLine(){
+  edArticles.push({code:'',nom:'',qte:1,pa:0,pv:0,tva:20,famille:FAMILIES[0]});
+  famOpen[FAMILIES[0]] = true;
+  refreshArticlesTable();
+}
+function renderEdDroits(){
+  const roles=[{lbl:'Direction Commerciale',perm:'Voir, modifier, verrouiller',chk:true},{lbl:'Direction Travaux',perm:'Voir, modifier, verrouiller',chk:true},{lbl:'Directeurs d\'agence',perm:'Voir, dupliquer',chk:true},{lbl:'Responsables travaux',perm:'Voir, dupliquer',chk:false},{lbl:'Assistantes travaux',perm:'Voir, utiliser',chk:false},{lbl:'Conducteurs de travaux',perm:'Voir, dupliquer',chk:false},{lbl:'Chargés d\'affaires',perm:'Voir, utiliser',chk:true},{lbl:'Commerciaux',perm:'Voir, utiliser',chk:true}];
+  document.getElementById('ed-droits-body').innerHTML=roles.map(r=>`
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid #f5f5f5">
+      <div><div style="font-size:12px;font-weight:500">${r.lbl}</div><div style="font-size:10px;color:var(--muted)">${r.perm}</div></div>
+      <label style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" ${r.chk?'checked':''} style="width:14px;height:14px"><span style="font-size:11px;color:#666">Accès</span></label>
+    </div>`).join('');
+}
+function saveEditor(){
+  if(!editId)return;
+  const t=trames.find(x=>x.id===editId);
+  t.nom=document.getElementById('ed-nom').value||t.nom;
+  t.version=document.getElementById('ed-version').value;
+  t.type=document.getElementById('ed-type').value;
+  t.statut=document.getElementById('ed-statut').value;
+  t.folder=document.getElementById('ed-folder').value;
+  t.desc=document.getElementById('ed-desc').value;
+  t.articles=[...edArticles];
+  t.lignes=edArticles.length;
+  t.date=today(); t.par='M. Thuilliez';
+  renderTable(); renderTree();
+  toast('✅ Trame "'+t.nom+'" enregistrée');
+  goView('biblio');
+}
+function saveEditorDraft(){
+  if(!editId)return;
+  const t=trames.find(x=>x.id===editId);
+  t.statut='Brouillon'; t.articles=[...edArticles]; t.lignes=edArticles.length;
+  t.nom=document.getElementById('ed-nom').value||t.nom;
+  t.version=document.getElementById('ed-version').value;
+  renderTable(); toast('✏ Brouillon enregistré');
+}
+function doUseFromEditor(){
+  const t=trames.find(x=>x.id===editId);
+  if(t){initDevis(t);goView('devis');}
+}
+
+// ===== FOLDERS =====
+function createTrame(){
+  const nom=document.getElementById('nt-nom').value.trim();
+  if(!nom){alert('Veuillez saisir un nom.');return;}
+  const newT={id:Date.now(),nom,type:document.getElementById('nt-type').value,statut:document.getElementById('nt-statut').value,version:document.getElementById('nt-ver').value||'v1.0',lignes:0,date:today(),par:'M. Thuilliez',folder:document.getElementById('nt-folder').value,desc:document.getElementById('nt-desc').value,articles:[]};
+  trames.push(newT); hideOverlay('ov-new-trame');
+  renderTable(); renderTree(); editTrame(newT.id);
+}
+function createFolder(){
+  const nom=document.getElementById('nf-nom').value.trim();
+  if(!nom){alert('Veuillez saisir un nom.');return;}
+  const parent=document.getElementById('nf-parent').value;
+  const id='f'+Date.now();
+  folders.push({id,label:nom,parent:parent==='root'?null:parent,icon:'📂',locked:false});
+  if(!treeOpen[parent])treeOpen[parent]=true;
+  hideOverlay('ov-new-folder');
+  renderTree(); toast('📁 Dossier "'+nom+'" créé');
+}
+function renderArboList(){
+  const all=[
+    {id:'dir',label:'Trames Direction',indent:0,icon:'📁'},
+    {id:'commerce',label:'Commerce',indent:1,icon:'📂'},
+    ...folders.filter(f=>f.parent==='commerce').map(f=>({id:f.id,label:f.label,indent:2,icon:f.icon})),
+    {id:'travaux',label:'Travaux',indent:1,icon:'📂'},
+    ...folders.filter(f=>f.parent==='travaux').map(f=>({id:f.id,label:f.label,indent:2,icon:f.icon})),
+    {id:'agence',label:'Trames Agence',indent:0,icon:'📁'},
+    ...folders.filter(f=>f.parent==='agence').map(f=>({id:f.id,label:f.label,indent:1,icon:f.icon})),
+    {id:'perso',label:'Mes trames',indent:0,icon:'🔒'},
+    ...folders.filter(f=>f.parent==='perso').map(f=>({id:f.id,label:f.label,indent:1,icon:f.icon})),
+    ...folders.filter(f=>f.parent===null&&!['dir','agence','perso'].includes(f.id)).map(f=>({id:f.id,label:f.label,indent:0,icon:f.icon})),
+  ];
+  const locked=['dir','commerce','travaux','agence','perso'];
+  document.getElementById('arbo-list').innerHTML=all.map(f=>`
+    <div class="arbo-row">
+      <span class="indent">${'— '.repeat(f.indent)}</span>
+      <span style="font-size:13px">${f.icon}</span>
+      <span class="name">${f.label}</span>
+      ${!locked.includes(f.id)?`<div class="acts">
+        <button class="arbo-btn" onclick="startRename('${f.id}','${f.label}')">✏ Renommer</button>
+        <button class="arbo-btn red" onclick="deleteFolder('${f.id}')">✕ Supprimer</button>
+      </div>`:''}`+`
+    </div>`).join('');
+}
+function startRename(id,label){
+  renameFolderId=id;
+  document.getElementById('rename-input').value=label;
+  showOverlay('ov-rename');
+}
+function doRenameFolder(){
+  const newName=document.getElementById('rename-input').value.trim();
+  if(!newName)return;
+  const f=folders.find(x=>x.id===renameFolderId);
+  if(f)f.label=newName;
+  hideOverlay('ov-rename');
+  renderTree(); renderArboList(); toast('✅ Dossier renommé');
+}
+function deleteFolder(id){
+  if(!confirm('Supprimer ce dossier ? Les trames seront déplacées vers "Mes trames".'))return;
+  trames.filter(t=>t.folder===id).forEach(t=>t.folder='perso');
+  folders.splice(folders.findIndex(f=>f.id===id),1);
+  renderTree(); renderTable(); renderArboList(); toast('🗑 Dossier supprimé');
+}
+
+// ===== DEVIS =====
+function initDevis(trame){
+  devisLines=[];
+  const d=new Date();
+  document.getElementById('d-date').value=d.toISOString().slice(0,10);
+  if(trame){
+    document.getElementById('devis-title-top').textContent='Nouveau devis — '+trame.nom;
+    devisLines=trame.articles.map((a,i)=>({...a,id:i,rem:a.rem||0,unite:a.unite||'U',famille:a.famille||FAMILIES[0]}));
+    // open families from trame
+    trame.articles.forEach(a=>{ if(a.famille){ dvFamOpen[a.famille]=true; dvNatOpen[getFamData(a.famille).nature]=true; }});
+    const banner=document.getElementById('import-banner');
+    document.getElementById('banner-txt').textContent=trame.articles.length+' lignes importées depuis la trame "'+trame.nom+'"';
+    banner.classList.add('show');
+    setTimeout(()=>banner.classList.remove('show'),5000);
+  } else {
+    document.getElementById('devis-title-top').textContent='Nouveau devis';
+  }
+  renderDevisLines();
+}
+// Devis view state
+let dvView='famille', dvNatFilter='', dvFamFilter='', dvSearch='';
+let dvFamOpen={}, dvNatOpen={petrole:true,irve:true};
+
+function setDevisView(v){
+  dvView=v;
+  document.getElementById('dvbtn-fam').classList.toggle('active',v==='famille');
+  document.getElementById('dvbtn-flat').classList.toggle('active',v==='flat');
+  renderDevisLines();
+}
+function filterDevisNature(v){
+  dvNatFilter=v; dvFamFilter='';
+  const sel=document.getElementById('dv-fam-filter');
+  if(sel){
+    sel.innerHTML='<option value="">Toutes familles</option>';
+    const natures=v?NATURES.filter(n=>n.id===v):NATURES;
+    natures.forEach(n=>{
+      const og=document.createElement('optgroup'); og.label=n.icon+' '+n.label;
+      n.familles.forEach(f=>{ const o=document.createElement('option'); o.value=f.label; o.textContent=f.label; og.appendChild(o); });
+      sel.appendChild(og);
+    });
+  }
+  renderDevisLines();
+}
+function filterDevisFam(v){ dvFamFilter=v; renderDevisLines(); }
+function filterDevisSearch(v){ dvSearch=v; renderDevisLines(); }
+
+function getDvVisible(){
+  return devisLines.filter((l,i)=>{
+    if(dvSearch && !l.nom.toLowerCase().includes(dvSearch.toLowerCase()) && !(l.code||'').toLowerCase().includes(dvSearch.toLowerCase())) return false;
+    if(dvFamFilter && l.famille!==dvFamFilter) return false;
+    if(dvNatFilter && getFamData(l.famille||FAMILIES[0]).nature!==dvNatFilter) return false;
+    return true;
+  });
+}
+
+function renderDevisLines(){
+  const container=document.getElementById('devis-body');
+  if(!container) return;
+  if(devisLines.length===0){
+    container.innerHTML='<div style="padding:28px;text-align:center;color:#aaa;font-size:12px">Aucune ligne — cliquez sur <strong>📚 Insérer depuis trame</strong> ou <strong>➕ Ligne</strong></div>';
+    updateDevisTotals(); return;
+  }
+  const visible=getDvVisible();
+  if(dvView==='flat'){ renderDevisFlatView(container,visible); }
+  else { renderDevisHierarchyView(container,visible); }
+  updateDevisTotals();
+}
+
+function renderDevisHierarchyView(container,visible){
+  const usedFamLabels=FAMILIES.filter(f=>{
+    if(dvFamFilter||dvNatFilter||dvSearch) return visible.some(a=>a.famille===f);
+    return true;
+  });
+  const usedNatures=NATURES.filter(n=>n.familles.some(f=>usedFamLabels.includes(f.label)));
+  let html='';
+  usedNatures.forEach(nature=>{
+    const natFams=nature.familles.filter(f=>usedFamLabels.includes(f.label) && !hiddenFamsDevis.has(f.label));
+    const natArts=visible.filter(a=>natFams.some(f=>f.label===a.famille));
+    const natTot=natArts.reduce((s,l)=>s+(l.pv||0)*(l.qte||0)*(1-(l.rem||0)/100),0);
+    const natOpen=dvNatOpen[nature.id]!==false;
+    html+=`<div style="margin-bottom:8px;border:1.5px solid ${nature.color}44;border-radius:6px;overflow:hidden">
+      <div style="display:flex;align-items:center;gap:8px;padding:8px 12px;background:${nature.color}12;cursor:pointer;user-select:none" onclick="dvToggleNat('${nature.id}')">
+        <span style="font-size:15px">${nature.icon}</span>
+        <span style="font-size:13px;font-weight:700;color:${nature.color};flex:1">${nature.label}</span>
+        <span style="font-size:11px;color:${nature.color};opacity:.7">${natArts.length} art.</span>
+        <span style="font-size:13px;font-weight:700;color:${nature.color};min-width:100px;text-align:right">${fmtNum(natTot)} €</span>
+        <span style="font-size:10px;margin-left:6px;color:${nature.color}">${natOpen?'▼':'▶'}</span>
+      </div>
+      <div style="display:${natOpen?'block':'none'}">`;
+    natFams.forEach(fam=>{
+      const famArts=visible.filter(a=>a.famille===fam.label).map(a=>({...a,_dvi:devisLines.indexOf(a)}));
+      const famTot=famArts.reduce((s,l)=>s+(l.pv||0)*(l.qte||0)*(1-(l.rem||0)/100),0);
+      const isOpen=dvFamOpen[fam.label]!==false;
+      const c=fam.color;
+      html+=`<div class="fam-group">
+        <div class="fam-hdr" style="padding-left:24px" onclick="dvToggleFam('${fam.label.replace(/'/g,"\'")}')">
+          <span class="fam-arrow ${isOpen?'open':''}">▶</span>
+          <span style="width:8px;height:8px;border-radius:2px;background:${c};display:inline-block;flex-shrink:0"></span>
+          <span class="fam-name" style="color:${c}">${fam.label}</span>
+          <span class="fam-count">${famArts.length} art.</span>
+          <span class="fam-total" style="color:${c}">${fmtNum(famTot)} €</span>
+          <button class="fam-add-btn" style="border-color:${c};color:${c}" onclick="event.stopPropagation();addDevisLineToFam('${fam.label.replace(/'/g,"\'")}')">➕ Ajouter</button>
+          ${famArts.length===0 ? masquerBtn('devis', fam.label) : ''}
+        </div>
+        <div class="fam-body ${isOpen?'':'collapsed'}">
+          <table class="articles-table"><thead><tr>
+            <th style="width:28px;padding-left:28px">#</th>
+            <th style="min-width:200px">Désignation</th>
+            <th style="width:55px">Rem.%</th><th style="width:52px">Qté</th>
+            <th style="width:62px">Unité</th><th style="width:90px">PA HT</th>
+            <th style="width:90px">PV HT</th><th style="width:55px">TVA%</th>
+            <th style="width:90px;text-align:right">Total HT</th><th style="width:28px"></th>
+          </tr></thead><tbody>
+            ${famArts.length===0
+              ? '<tr><td colspan="10" style="text-align:center;color:#bbb;padding:8px;font-size:11px;font-style:italic;padding-left:28px">Aucun article — ➕ pour ajouter</td></tr>'
+              : famArts.map(l=>devisArtRow(l._dvi,l,c)).join('')}
+          </tbody><tfoot>
+            <tr class="fam-subtotal">
+              <td colspan="8" style="text-align:right;font-size:11px;padding-left:28px">Sous-total ${fam.label} :</td>
+              <td style="text-align:right;font-weight:600;color:${c}">${fmtNum(famTot)} €</td><td></td>
+            </tr>
+          </tfoot></table>
+        </div>
+      </div>`;
+    });
+    html+=`</div></div>`;
+  });
+  if(!html) html='<div style="text-align:center;color:#bbb;padding:20px;font-size:12px">Aucun article trouvé</div>';
+  container.innerHTML=html;
+}
+
+function renderDevisFlatView(container,visible){
+  if(visible.length===0){ container.innerHTML='<div style="text-align:center;color:#bbb;padding:20px;font-size:12px">Aucun article trouvé</div>'; return; }
+  container.innerHTML=`<table class="devis-lines-table">
+    <thead><tr>
+      <th style="width:28px">#</th><th style="width:75px">Nature</th><th style="width:130px">Famille</th>
+      <th style="min-width:180px">Désignation</th>
+      <th style="width:55px">Rem.%</th><th style="width:52px">Qté</th><th style="width:62px">Unité</th>
+      <th style="width:88px">PA HT</th><th style="width:88px">PV HT</th>
+      <th style="width:55px">TVA%</th><th style="width:90px;text-align:right">Total HT</th><th style="width:28px"></th>
+    </tr></thead>
+    <tbody>${visible.map(l=>{
+      const i=devisLines.indexOf(l);
+      const fd=getFamData(l.famille||FAMILIES[0]);
+      const tot=(l.pv||0)*(l.qte||0)*(1-(l.rem||0)/100);
+      return `<tr>
+        <td style="text-align:center;color:#aaa;font-size:11px">${i+1}</td>
+        <td><span style="font-size:12px;font-weight:700;color:${fd.natureColor}">${fd.natureIcon}</span></td>
+        <td><span class="fam-badge" style="background:${fd.color}18;color:${fd.color};border:1px solid ${fd.color}44" title="${l.famille||''}">${l.famille||'—'}</span></td>
+        <td><input value="${l.nom||l.code||''}" placeholder="Article…" onchange="dlSet(${i},'nom',this.value)"></td>
+        <td><input value="${(l.rem||0).toFixed(1)}" type="number" min="0" max="100" step="0.1" onchange="dlSet(${i},'rem',+this.value)" style="text-align:right;width:48px"></td>
+        <td><input value="${l.qte||0}" type="number" min="0" step="0.01" onchange="dlSet(${i},'qte',+this.value)" style="text-align:right;width:46px"></td>
+        <td><select onchange="dlSet(${i},'unite',this.value)" style="width:58px;border:1px solid var(--border);border-radius:2px;padding:2px 3px;font-size:11px">${['U','M','M²','M³','H','Forfait','Lot'].map(u=>`<option${(l.unite||'U')===u?' selected':''}>${u}</option>`).join('')}</select></td>
+        <td><input value="${fmtNum(l.pa||0)}" type="number" min="0" step="0.01" onchange="dlSet(${i},'pa',+this.value)" style="text-align:right;width:82px"></td>
+        <td><input value="${fmtNum(l.pv||0)}" type="number" min="0" step="0.01" onchange="dlSet(${i},'pv',+this.value)" style="text-align:right;width:82px"></td>
+        <td><select onchange="dlSet(${i},'tva',+this.value)" style="width:52px;border:1px solid var(--border);border-radius:2px;padding:2px 3px;font-size:11px">${[0,5.5,10,20].map(v=>`<option value="${v}"${l.tva===v?' selected':''}>${v}</option>`).join('')}</select></td>
+        <td style="text-align:right;font-weight:500;color:var(--blue)">${fmtNum(tot)} €</td>
+        <td><button class="del-line" onclick="delDLine(${i})">✕</button></td>
+      </tr>`;
+    }).join('')}</tbody>
+  </table>`;
+}
+
+function devisArtRow(i,l,accentColor){
+  const tot=(l.pv||0)*(l.qte||0)*(1-(l.rem||0)/100);
+  return `<tr>
+    <td style="text-align:center;color:#aaa;font-size:11px;padding-left:28px">${i+1}</td>
+    <td><input value="${l.nom||l.code||''}" placeholder="Article…" onchange="dlSet(${i},'nom',this.value)"></td>
+    <td><input value="${(l.rem||0).toFixed(1)}" type="number" min="0" max="100" step="0.1" onchange="dlSet(${i},'rem',+this.value)" style="text-align:right;width:48px"></td>
+    <td><input value="${l.qte||0}" type="number" min="0" step="0.01" onchange="dlSet(${i},'qte',+this.value)" style="text-align:right;width:46px"></td>
+    <td><select onchange="dlSet(${i},'unite',this.value)" style="width:58px;border:1px solid var(--border);border-radius:2px;padding:2px 3px;font-size:11px">${['U','M','M²','M³','H','Forfait','Lot'].map(u=>`<option${(l.unite||'U')===u?' selected':''}>${u}</option>`).join('')}</select></td>
+    <td><input value="${fmtNum(l.pa||0)}" type="number" min="0" step="0.01" onchange="dlSet(${i},'pa',+this.value)" style="text-align:right;width:82px"></td>
+    <td><input value="${fmtNum(l.pv||0)}" type="number" min="0" step="0.01" onchange="dlSet(${i},'pv',+this.value)" style="text-align:right;width:82px"></td>
+    <td><select onchange="dlSet(${i},'tva',+this.value)" style="width:52px;border:1px solid var(--border);border-radius:2px;padding:2px 3px;font-size:11px">${[0,5.5,10,20].map(v=>`<option value="${v}"${l.tva===v?' selected':''}>${v}</option>`).join('')}</select></td>
+    <td style="text-align:right;font-weight:500;color:${accentColor}">${fmtNum(tot)} €</td>
+    <td><button class="del-line" onclick="delDLine(${i})">✕</button></td>
+  </tr>`;
+}
+
+function dvToggleNat(id){ dvNatOpen[id]=!dvNatOpen[id]; renderDevisLines(); }
+function dvToggleFam(fam){ dvFamOpen[fam]=!dvFamOpen[fam]; renderDevisLines(); }
+function addDevisLineToFam(fam){ devisLines.push({code:'',nom:'',qte:1,pa:0,pv:0,tva:20,rem:0,unite:'U',famille:fam}); dvFamOpen[fam]=true; renderDevisLines(); }
+
+function dlSet(i,k,v){devisLines[i][k]=v;renderDevisLines();}
+function delDLine(i){devisLines.splice(i,1);renderDevisLines();}
+function addDevisLine(){
+  const fam=dvFamFilter||FAMILIES[0];
+  devisLines.push({code:'',nom:'',qte:1,pa:0,pv:0,tva:20,rem:0,unite:'U',famille:fam});
+  dvFamOpen[fam]=true; renderDevisLines();
+}
+function addDevisFamily(){ toast('🔧 Ouvrez le sélecteur de trame pour importer par famille'); }
+function updateDevisTotals(){
+  const ht=devisLines.reduce((s,l)=>s+(l.pv||0)*(l.qte||0)*(1-(l.rem||0)/100),0);
+  const pa=devisLines.reduce((s,l)=>s+(l.pa||0)*(l.qte||0),0);
+  const tva=devisLines.reduce((s,l)=>s+(l.pv||0)*(l.qte||0)*(1-(l.rem||0)/100)*(l.tva||0)/100,0);
+  const marge=ht-pa;
+  const pmarge=ht>0?marge/ht*100:0;
+  document.getElementById('d-av').textContent=fmtNum(ht);
+  document.getElementById('d-ap').textContent=fmtNum(ht);
+  document.getElementById('d-marge').textContent=fmtNum(marge);
+  document.getElementById('d-pmarge').textContent=fmtNum(pmarge)+' %';
+  document.getElementById('d-tot-ht').textContent=fmtNum(ht);
+  document.getElementById('d-tot-tva').textContent=fmtNum(tva);
+  document.getElementById('d-tot-ttc').textContent=fmtNum(ht+tva);
+}
+
+// ===== TRAME SELECTOR (in devis) =====
+let selTxt2='', selTyp2='', selFolder2='all';
+
+function renderSelTree(){
+  const tree=document.getElementById('sel-tree');
+  if(!tree) return;
+  const cnt=(fn)=>trames.filter(fn).length;
+  const allFolderIds=['commerce','travaux','agence','perso'];
+  const extraFolders=folders.filter(f=>!['dir','agence','perso','commerce','travaux'].includes(f.id));
+
+  function item(id,label,icon,indent){
+    const n = id==='all' ? trames.length
+            : id==='dir' ? cnt(t=>['commerce','travaux'].includes(t.folder)||folders.filter(f=>f.parent==='commerce'||f.parent==='travaux').some(f=>f.id===t.folder))
+            : cnt(t=>t.folder===id);
+    const active=selFolder2===id;
+    const pl=10+indent*14;
+    return `<div class="t-item${active?' active':''}" style="padding-left:${pl}px;font-size:12px" onclick="selSetFolder('${id}')">
+      <span class="ico">${icon}</span><span class="lbl">${label}</span><span class="cnt">${n}</span>
+    </div>`;
+  }
+
+  let html=item('all','Toutes les trames','📚',0);
+  html+=item('dir','Trames Direction','📁',0);
+  html+=item('commerce','Commerce','📂',1);
+  extraFolders.filter(f=>f.parent==='commerce').forEach(f=>{ html+=item(f.id,f.label,'📂',2); });
+  html+=item('travaux','Travaux','📂',1);
+  extraFolders.filter(f=>f.parent==='travaux').forEach(f=>{ html+=item(f.id,f.label,'📂',2); });
+  html+=item('agence','Trames Agence','📁',0);
+  extraFolders.filter(f=>f.parent==='agence').forEach(f=>{ html+=item(f.id,f.label,'📂',1); });
+  html+=item('perso','Mes trames','🔒',0);
+  extraFolders.filter(f=>f.parent==='perso').forEach(f=>{ html+=item(f.id,f.label,'📂',1); });
+  tree.innerHTML=html;
+}
+
+function selSetFolder(id){
+  selFolder2=id;
+  // clear search when navigating folders
+  const inp=document.getElementById('sel-search');
+  if(inp){ inp.value=''; selTxt2=''; }
+  renderSelTree();
+  renderTramesSel();
+}
+
+function renderTramesSel(){
+  const isSearching=selTxt2.length>0;
+  const dirFolderIds=['commerce','travaux',...folders.filter(f=>f.parent==='commerce'||f.parent==='travaux').map(f=>f.id)];
+  let rows=trames.filter(t=>{
+    if(selTyp2 && t.type!==selTyp2) return false;
+    if(isSearching){
+      // global search — ignore folder
+      return t.nom.toLowerCase().includes(selTxt2.toLowerCase());
+    }
+    // folder filter
+    if(selFolder2==='all') return true;
+    if(selFolder2==='dir') return dirFolderIds.includes(t.folder);
+    return t.folder===selFolder2;
+  });
+
+  const cntEl=document.getElementById('sel-count');
+  if(cntEl) cntEl.textContent=rows.length+' trame'+(rows.length>1?'s':'')+(isSearching?' — recherche globale':'');
+
+  if(rows.length===0){
+    document.getElementById('trame-sel-list').innerHTML=
+      '<div style="padding:24px;text-align:center;color:#bbb;font-size:12px">Aucune trame trouvée</div>';
+    return;
+  }
+
+  // Group by folder when not searching
+  let html='';
+  if(!isSearching && selFolder2==='all'){
+    const folderGroups=[
+      {id:'commerce',label:'Direction / Commerce',icon:'📂'},
+      {id:'travaux',label:'Direction / Travaux',icon:'📂'},
+      {id:'agence',label:'Trames Agence',icon:'📁'},
+      {id:'perso',label:'Mes trames',icon:'🔒'},
+    ];
+    const extraFolders=folders.filter(f=>!['dir','agence','perso','commerce','travaux'].includes(f.id));
+    folderGroups.push(...extraFolders.map(f=>({id:f.id,label:f.label,icon:'📂'})));
+    folderGroups.forEach(fg=>{
+      const frows=rows.filter(t=>t.folder===fg.id);
+      if(frows.length===0) return;
+      html+=`<div style="padding:6px 12px 3px;font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);font-weight:600;background:#f8f8f8;border-bottom:1px solid #eee">${fg.icon} ${fg.label}</div>`;
+      html+=frows.map(t=>tramSelItem(t)).join('');
+    });
+  } else {
+    html=rows.map(t=>tramSelItem(t)).join('');
+  }
+  document.getElementById('trame-sel-list').innerHTML=html;
+}
+
+function tramSelItem(t){
+  const totalHT=t.articles.reduce((s,a)=>s+(a.qte||0)*(a.pv||0),0);
+  return `<div class="trame-sel-item" onclick="importTrame(${t.id})">
+    <span style="font-size:15px">${t.statut==='Verrouillée'?'🔒':'📄'}</span>
+    <div style="flex:1;min-width:0">
+      <div class="ts-name">${t.nom}</div>
+      <div class="ts-info">${t.articles.length} article${t.articles.length>1?'s':''} — ${t.version} — ${t.date}</div>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px">
+      ${bType(t.type)} ${bStat(t.statut)}
+      <span style="font-size:11px;font-weight:600;color:var(--blue)">${fmtNum(totalHT)} €</span>
+    </div>
+  </div>`;
+}
+
+function filterTramesSel(v){selTxt2=v; renderSelTree(); renderTramesSel();}
+function filterTrameStype(v){selTyp2=v; renderTramesSel();}
+function importTrame(id){
+  const t=trames.find(x=>x.id===id);
+  const offset=devisLines.length;
+  t.articles.forEach((a,i)=>{ const l={...a,id:offset+i,rem:0,unite:'U',famille:a.famille||FAMILIES[0]}; devisLines.push(l); dvFamOpen[l.famille]=true; dvNatOpen[getFamData(l.famille).nature]=true; });
+  hideOverlay('ov-trame-sel');
+  renderDevisLines();
+  const banner=document.getElementById('import-banner');
+  document.getElementById('banner-txt').textContent=t.articles.length+' lignes importées depuis "'+t.nom+'"';
+  banner.classList.add('show');
+  setTimeout(()=>banner.classList.remove('show'),4000);
+  toast('✅ '+t.articles.length+' lignes importées depuis "'+t.nom+'"');
+}
+
+// ===== HIDE FAMILIES =====
+let hiddenFamsEditor = new Set();
+let hiddenFamsDevis  = new Set();
+function masquerBtn(ctx, famLabel){
+  const fn = ctx==='editor' ? 'hideFamEditor' : 'hideFamDevis';
+  const safe = famLabel.replace(/'/g, "\\'");
+  return '<button class="fam-add-btn" style="border-color:#d32f2f;color:#d32f2f;margin-left:3px" '
+       + 'onclick="event.stopPropagation();'+fn+'(&quot;'+famLabel+'&quot;)">🗑 Masquer</button>';
+}
+function updateRestoreBtn(ctx){
+  if(ctx==='editor'){
+    const btn=document.getElementById('btn-restore-ed');
+    if(btn){ btn.style.display=hiddenFamsEditor.size>0?'inline-flex':'none'; btn.innerHTML='♻ '+hiddenFamsEditor.size+' masquée'+(hiddenFamsEditor.size>1?'s':''); }
+  } else {
+    const btn=document.getElementById('btn-restore-dv');
+    if(btn){ btn.style.display=hiddenFamsDevis.size>0?'inline-flex':'none'; btn.innerHTML='♻ '+hiddenFamsDevis.size+' masquée'+(hiddenFamsDevis.size>1?'s':''); }
+  }
+}
+function hideFamEditor(fam){ hiddenFamsEditor.add(fam); refreshArticlesTable(); updateRestoreBtn('editor'); toast('Famille "'+fam+'" masquée'); }
+function hideFamDevis(fam){ hiddenFamsDevis.add(fam); renderDevisLines(); updateRestoreBtn('devis'); toast('Famille "'+fam+'" masquée'); }
+
+function showRestoreFams(ctx){
+  const hidden = ctx==='editor' ? hiddenFamsEditor : hiddenFamsDevis;
+  const list = document.getElementById('restore-fams-list');
+  if(hidden.size===0){
+    list.innerHTML='<div style="padding:20px;text-align:center;color:#bbb;font-size:12px">Aucune famille masquée</div>';
+  } else {
+    list.innerHTML=[...hidden].map(fam=>{
+      const fd = getFamData(fam);
+      return `<div style="display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid #f0f0f0;cursor:pointer" onclick="restoreFam('${ctx}','${fam.replace(/'/g,"\'")}')">
+        <span style="width:10px;height:10px;border-radius:2px;background:${fd.color};display:inline-block;flex-shrink:0"></span>
+        <span style="flex:1;font-size:12px">${fam}</span>
+        <span style="font-size:10px;color:${fd.natureColor};font-weight:600">${fd.natureIcon} ${fd.natureLabel}</span>
+        <button style="padding:2px 10px;border:1px solid var(--blue2);border-radius:3px;font-size:11px;color:var(--blue2);background:white;cursor:pointer">↩ Restaurer</button>
+      </div>`;
+    }).join('');
+  }
+  // store ctx for restoreAll
+  document.getElementById('ov-restore-fams').dataset.ctx=ctx;
+  showOverlay('ov-restore-fams');
+}
+function restoreFam(ctx, fam){
+  if(ctx==='editor'){ hiddenFamsEditor.delete(fam); refreshArticlesTable(); updateRestoreBtn('editor'); }
+  else { hiddenFamsDevis.delete(fam); renderDevisLines(); updateRestoreBtn('devis'); }
+  // refresh list in modal
+  showRestoreFams(ctx);
+}
+function restoreAllFams(){
+  const ctx=document.getElementById('ov-restore-fams').dataset.ctx||'editor';
+  if(ctx==='editor'){ hiddenFamsEditor.clear(); refreshArticlesTable(); updateRestoreBtn('editor'); }
+  else { hiddenFamsDevis.clear(); renderDevisLines(); updateRestoreBtn('devis'); }
+  hideOverlay('ov-restore-fams');
+  toast('✅ Toutes les familles restaurées');
+}
+
+// ===== OVERLAYS =====
+function showOverlay(id){
+  document.getElementById(id).classList.add('show');
+  if(id==='ov-arbo') renderArboList();
+  if(id==='ov-trame-sel'){
+    selTxt2=''; selTyp2=''; selFolder2='all';
+    const inp=document.getElementById('sel-search'); if(inp) inp.value='';
+    renderSelTree();
+    renderTramesSel();
+  }
+}
+function hideOverlay(id){document.getElementById(id).classList.remove('show');}
+document.querySelectorAll('.overlay').forEach(o=>{
+  o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('show');});
+});
+
+// ===== UTILS =====
+function fmtNum(n){return Number(n).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function today(){const d=new Date();return d.toLocaleDateString('fr-FR');}
+function toast(msg,dur=2800){const el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),dur);}
+
+
+// ══════════════════════════════════════════════════════
+// TAB NAVIGATION IN ARTICLE ROWS
+// ══════════════════════════════════════════════════════
+(function(){
+  // Field order by context
+  const ED_ORDER  = ['code','nom','qte','pa','pv','tva'];
+  const DV_ORDER  = ['nom','rem','qte','unite','pa','pv','tva'];
+
+  function getRowInputs(row, order){
+    // Map field names to inputs/selects by their onchange attribute
+    const all = Array.from(row.querySelectorAll('input, select'));
+    const mapped = [];
+    order.forEach(field=>{
+      const el = all.find(e=>{
+        const oc = e.getAttribute('onchange')||'';
+        // match 'fieldname', this.value  or  fieldname',this.value
+        return oc.includes("'"+field+"'") || oc.includes('"'+field+'"');
+      });
+      if(el) mapped.push(el);
+    });
+    // fallback: if mapping fails return all inputs in DOM order
+    return mapped.length>=2 ? mapped : all;
+  }
+
+  function handleTab(e, order){
+    if(e.key !== 'Tab') return;
+    const input = e.target;
+    const row = input.closest('tr');
+    if(!row) return;
+    const inputs = getRowInputs(row, order);
+    const idx = inputs.indexOf(input);
+    if(idx === -1) return;
+    const next = e.shiftKey ? inputs[idx-1] : inputs[idx+1];
+    if(!next) return; // let natural tab take over at row boundary
+    e.preventDefault();
+    next.focus();
+    if(next.tagName==='INPUT') next.select();
+  }
+
+  // Use delegated listeners on document — works even after re-renders
+  document.addEventListener('keydown', function(e){
+    if(e.key !== 'Tab') return;
+    const el = e.target;
+    if(!el.matches('input, select')) return;
+
+    // Determine context
+    const edContainer = document.getElementById('articles-container');
+    const dvContainer = document.getElementById('devis-body');
+
+    if(edContainer && edContainer.contains(el)){
+      handleTab(e, ED_ORDER);
+    } else if(dvContainer && dvContainer.contains(el)){
+      handleTab(e, DV_ORDER);
+    }
+    // Also handle the add-line modal
+    const modal = document.getElementById('ov-add-line');
+    if(modal && modal.contains(el)){
+      // simple sequential tab in modal — let browser handle
+    }
+  });
+})();
+
+// ===== INIT =====
+renderTree();
+renderTable();
+</script>
+</body>
+</html>
